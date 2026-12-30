@@ -105,6 +105,51 @@ dialog button{margin-top:10px;color:var(--gold);padding:8px 20px;border:1px soli
  #branch .list>*{font-size:16px}
 }
 
+.manualWeaponAudio{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.manualWeaponAudio button{font-size:13px;padding:5px 10px}
+[data-sound-open]{display:inline-flex;align-items:center;justify-content:center;gap:.42em;white-space:nowrap}
+[data-sound-open] svg{width:1.16em;height:1.16em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[data-sound-open].soundOff .soundWaves,[data-sound-open]:not(.soundOff) .soundCross{display:none}
+footer [data-sound-open]{padding:.37em .8em;border-radius:4px;border:1px solid var(--edge);color:var(--text)}
+footer [data-sound-open]:hover{border-color:var(--focus);color:var(--focus)}
+#gameRoot header .utility{flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:921px) and (max-width:1260px){
+ #gameRoot .utility [data-sound-open] span{display:none}
+ #gameRoot .utility [data-sound-open]{min-height:32px;min-width:32px}
+ #gameRoot header .utility{gap:4px}
+ #gameRoot header .utility>*{padding-inline:6px}
+}
+@media(min-width:921px) and (max-width:980px){
+ #gameRoot header .utility>*{padding-inline:5px;font-size:12px}
+}
+#soundPanel{
+ --tone:var(--cmd-accent,#8de5d4);--rim:var(--line,#395c56);--deck:var(--paper,#102421);
+ width:min(394px,94vw);max-width:94vw;max-height:91dvh;overflow:auto;margin:auto;
+ padding:clamp(16px,4vw,24px);border:1px solid var(--rim);border-top:3px solid var(--tone);
+ border-radius:8px;background:linear-gradient(140deg,var(--cmd-raised,#183631),var(--deck) 65%);
+ box-shadow:0 18px 55px #0009;color:#eaf4f2;font:14px/1.55 "Microsoft YaHei",sans-serif
+}
+#soundPanel::backdrop{background:rgba(2,8,12,.67)}
+#soundPanel .soundHeading,#soundPanel .soundVolume{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#soundPanel .soundHeading{padding-bottom:14px;margin-bottom:17px;border-bottom:1px solid var(--rim)}
+#soundPanel h2{font:700 22px/1.4 "Microsoft YaHei",sans-serif;letter-spacing:.06em;margin:0;color:#f4f6f4}
+#soundPanel button{font:inherit;margin:0;min-height:34px;min-width:34px;border-radius:5px;border:1px solid var(--rim);background:rgba(0,0,0,.19);color:inherit;padding:6px 12px;cursor:pointer}
+#soundPanel [data-sound-close]{padding:0;font-size:21px;line-height:1}
+#soundPanel button:enabled:hover{color:var(--tone);border-color:var(--tone)}
+#soundPanel button:disabled{opacity:.44;cursor:default}
+#soundPanel :focus-visible{outline:2px solid var(--tone);outline-offset:3px}
+#soundPanel output{font:700 22px/1.3 Consolas,monospace;color:var(--tone)}
+#soundPanel label{font-size:16px;font-weight:600}
+#soundPanel input[type=range]{accent-color:var(--tone);display:block;width:100%;height:30px;min-height:0;margin:8px 0;cursor:pointer;padding:0;border:none}
+#soundPanel fieldset{margin:14px 0 0;border:none;padding:0;min-width:0}
+#soundPanel legend{margin-bottom:8px;padding:0;color:var(--tone);font-weight:600}
+#soundPanel fieldset div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#soundPanel fieldset button{min-height:41px;padding:5px}
+#soundPanel [aria-hidden]{color:var(--tone);font-size:11px;margin-right:3px}
+#soundPanel p,#soundPanel .soundVolume span{font-size:13px;color:var(--dim,#abc2bd);margin:0}
+#soundPanel p{margin-top:15px}
+#soundPanel #soundMute{flex:none;color:var(--tone)}
+
 .deleteSave,.removeBattle [data-confirm-delete],[data-act="deleteSave"]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.deleteSave,.mResume button.deleteSave,.mResume button.deleteSave span,.removeBattle [data-confirm-delete],[data-act="deleteSave"]{color:#ffb7a4;border-color:#944f41}
 svg.trashIcon{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
@@ -196,6 +241,7 @@ header h1{white-space:nowrap;font-size:min(calc(var(--w)*.17),12vw)}h1 .menuSkul
 </main>
 <footer>
  <div class="keys"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 确认</span><span><kbd>Esc</kbd> 返回</span></div>
+ <button type="button" data-sound-open aria-label="音效设置" aria-haspopup="dialog" title="音效设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="soundWaves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="soundCross" d="m16 9 6 6m0-6-6 6"/></svg><span>音效设置</span></button>
  <span class="version">W11　/　v0.11</span>
 </footer>
 <dialog id="guide" aria-labelledby="guideTitle">
@@ -380,7 +426,7 @@ const detachmentRules=(()=>{
  add('突击兄弟会','Assault Brethren','突击条令额外一次。');
  add('奥特拉玛之刃','Blade of Ultramar','编入卡尔加后，突击、毁灭者和战术条令每战各可额外使用一次。');
  add('陶钢哨兵','Ceramite Sentinels','按公开阵营包第 9 页，地形内重掷命中和致伤骰 1。禁命中重掷仍适用。莱山德或加拉顿所在队始终视为驻防。','社区资料仅列重掷致伤骰 1，当前对局按公开阵营包结算。',sentinels);
- add('死亡守望支援','Deathwatch Support','','杀戮小队依条令获得加成，当前目录无对应盟军。');
+ add('死亡守望支援','Deathwatch Support','应用后可在单位目录选取最多 1 支死亡守望杀戮小队和 1 名死亡守望角色。盟军不能担任统帅，只能携带本分遣队的强化。杀戮小队在毁灭者条令下获得连击 1，战术条令下获得致命一击，突击条令下攻击 9″ 内敌人获得精准。天使信标也需杀戮小队才能生效。','');
  add('毁灭兄弟会','Devastator Brethren','毁灭者条令额外一次。');
  add('铸造之父的探寻者','Forgefather’s Seekers','毁灭者条令额外一次，12″ 内射击力量 +1。编入伏尔甘·赫斯坦后，焚狱者小队突进或后撤后仍可执行行动，行动不妨碍射击。');
  add('铁拳特遣队','Gauntlet Task Force','己方射击阶段运输载具射击后可指定一支命中的敌队，本回合下车的单位攻击该目标获得连击 1。');
@@ -390,9 +436,9 @@ const detachmentRules=(()=>{
  add('铁卫勇士','Ironclad Champions','无畏机甲重掷命中骰 1，受禁重掷限制。');
  add('钢铁风暴矛头','Ironstorm Spearhead','非步行载具每次射击可各重掷一颗命中骰与一颗致伤骰。');
  add('美杜莎之怒','Medusa’s Wrath','每次射击或近战可重掷一颗命中、致伤或伤害骰。指定钢铁之手角色 6″ 内三种可各重掷一颗。');
- add('恐惧暗影部队','Phobos Shadow Force','侦察小队与 PHOBOS 射击后可保留隐藏或移动 D6″，后者本回合禁止冲锋。');
+ add('恐惧暗影部队','Phobos Shadow Force','福波斯（PHOBOS）单位与侦察小队每次射完立即二选一。让本次射击不影响隐藏资格，或未接战时正常移动最多 D6″。选择移动后，本回合不能冲锋。');
  add('恐惧震慑部队','Phobos Shock Force','移动阶段结束时隐藏的 PHOBOS 单位本回合重掷致伤骰 1。');
- add('影标之爪','Shadowmark Talon','敌方射击阶段相距超过 12″ 时获得隐匿，侦察小队与 PHOBOS 被侦测距离 −3″。敌方近战阶段末可花 1 CP 让一支未接战步兵转入战略预备队。艾索·沙恩在场时每轮可减免一次。');
+ add('影标之爪','Shadowmark Talon','敌方射击时，相距超过 12″ 获得隐匿，侦察小队和 PHOBOS 被侦测距离 −3″。每个敌方近战阶段末可用一次「遁入黑暗」，花 1 CP 将一支未接战的星际战士步兵转入战略预备队。艾索·沙恩在场时全军每轮一次减 1 CP。战中撤回的队伍不受第 3 轮末移除限制，第 2 轮起可在己方移动阶段重新入场。');
  add('矛尖特遣队','Spearpoint Task Force','突击或战术条令合计额外一次，骑乘和速攻艇突进 +1。近战阶段末，苏博登可汗所在队若本阶段有战斗资格，未接战时可正常移动，接战时可后撤。');
  add('风暴骑枪特遣队','Stormlance Task Force','骑乘单位与速攻艇移动属性 +2″。');
  add('战术兄弟会','Tactical Brethren','战术条令额外一次。');
@@ -411,7 +457,8 @@ const detachmentRules=(()=>{
  add('战斗生物总攻','Warrior Bioform Onslaught','泰伦武士获得战线，泰伦武士及两型武士首领获得 5+ 特保。','',pack+4);
  function explain(name){
   const row=entries.get(name);if(!row)return '';
-  return '<small class="detachmentNote"><b>'+row.status+' · 独特规则</b>　'+row.auto+(row.manual?'　'+row.manual:'')+
+  const describe=typeof ruleTextWithTips==='function'?ruleTextWithTips:s=>s;
+  return '<small class="detachmentNote"><b>'+row.status+' · 独特规则</b>　'+describe(row.auto)+(row.manual?'　'+describe(row.manual):'')+
    '　<a target="_blank" rel="noopener" href="'+row.source+'">'+row.en+' ↗</a></small>'
  }
  // Defer all references to the game until the roster and battlefield exist.
@@ -482,14 +529,26 @@ const detachmentRules=(()=>{
 })();
 
 // Point book v1.7. Only ids and quantities from a saved roster are trusted after validation.
-const version='v1.7',byUnit=(side,r)=>books[side].units[r.u];
+// Keep native catalogue indexes and old draft IDs stable. Reserve a separate
+// range within the field roster's 200 IDs per player for borrowed datasheets.
+const allyOffset=150;
+function unitAt(f,i){return f.units[i]??(Number.isInteger(i)&&i>=allyOffset?f.allies?.[i-allyOffset]:undefined)}
+const version='v1.7',byUnit=(side,r)=>unitAt(books[side],r.u);
+const watchActive=(f,a)=>!!f.allies?.length&&a.det.some(i=>f.det[i]?.name==='死亡守望支援');
+function supplyUnits(f,a){
+ const own=f.units.map((v,i)=>[v,i]);
+ return watchActive(f,a)?[...f.allies.map((v,i)=>[v,allyOffset+i]),...own]:own
+}
+function allyFull(f,a,v){
+ return v.ally&&a.list.some(r=>{const other=unitAt(f,r.u);return other.ally&&other.char===v.char})
+}
 const gearList=u=>u.gear||[];
 const titanOfficer=(s,a,v)=>a.faction&&v.ref?.keywords?.includes('TITANIC')&&a.det.some(i=>books[s].det[i].en==='Steel Hammer');
-const canCommand=(s,a,v)=>!!v.char||titanOfficer(s,a,v)||s===1&&v.en==='Trygon'&&a.det.some(i=>books[s].det[i].name==='地底突袭');
+const canCommand=(s,a,v)=>!v.ally&&(!!v.char||titanOfficer(s,a,v)||s===1&&v.en==='Trygon'&&a.det.some(i=>books[s].det[i].name==='地底突袭'));
 const trygonRole=(s,a,r)=>s===1&&byUnit(s,r).en==='Trygon'&&canCommand(s,a,byUnit(s,r))&&!!(r.trygonLeader||r.perk||r.id===a.chief);
 const pairedShield=v=>v.en==='Terminator Assault Squad';
 const makeEntry=(s,u,id,n=0)=>{
- const v=books[s].units[u];n=n||+Object.keys(v.tiers[0])[0];
+ const v=unitAt(books[s],u);n=n||+Object.keys(v.tiers[0])[0];
  return {id,u,n,gear:gearList(v).map(()=>0),body:0,perk:'',note:''}
 };
 const shieldLead=r=>r.gear[0]===r.n||r.gear[0]>0&&!r.clawLead;
@@ -564,9 +623,24 @@ function paidChoices(v,r,i){
   return !!expansionKit(v,{...r,gear})
  })
 }
+// The foot Assault Intercessors use reference weapons, unlike the jump-pack squad.
+// Keep only the two sergeant choices in the roster; the other models stay stock.
+function assaultSlots(v){
+ if(v.en!=='Assault Intercessor Squad'||v.profile||!v.ref)return null;
+ const choices=[['Heavy Bolt Pistol','Hand Flamer','Plasma Pistol - Standard'],['Chainsword','Power Fist','Power Weapon','Thunder Hammer']];
+ const slots=choices.map(pool=>pool.map(en=>v.ref.guns.findIndex(g=>g.en===en)));
+ return slots.flat().includes(-1)?null:slots
+}
+function assaultKit(v,fit){
+ const slots=assaultSlots(v);
+ if(!slots||typeof fit!=='string'||!/^\d{2}$/.test(fit))return null;
+ const pair=slots.map((pool,i)=>pool[+fit[i]]);
+ return pair.some(k=>k===undefined)?null:pair
+}
 function refKitIndices(v,r){
  if(v.expanded)return expansionKit(v,r);
  const rows=v.ref.kits[r.n].map(a=>a.slice());
+ if(r.fit&&assaultSlots(v))rows[0]=assaultKit(v,r.fit)||rows[0];
  r.gear.forEach((n,j)=>{
   const swap=v.ref.paid[j];if(!swap||!n)return;
   const start=swap.excludeLeader||pairedShield(v)&&!shieldLead(r)?1:0;
@@ -579,6 +653,32 @@ function refKitIndices(v,r){
  return rows
 }
 const guardNames=(u,t)=>[...new Set([...(u.body||[]),...(t?.body||[])])];
+// Captain of the Honour Guard depends on the muster roster, not on whether
+// Calgar is alive or leading this particular unit. Keep the source card intact.
+function officerProfile(s,a,v){
+ if(v.en!=='Cato Sicarius'||!a.list.some(t=>byUnit(s,t)?.en==='Marneus Calgar'))return v;
+ return {...v,role:'辅助',ref:{...v.ref,core:v.ref.core.map(k=>k==='Leader'?'Support':k)}}
+}
+function guardRole(s,a,r,b){
+ const trait=extra(s,r,a);
+ return trait?.body?.includes(byUnit(s,b).name)?trait.role:officerProfile(s,a,byUnit(s,r)).role
+}
+function guardConflict(s,a,r,b){
+ if(b.body)return '已附编到其他单位';
+ const joined=a.list.filter(o=>o!==r&&o.body===b.id),role=guardRole(s,a,r,b);
+ if(joined.some(o=>guardRole(s,a,o,b)===role))return role+'名额已占';
+ if(r.perk&&(b.perk||joined.some(o=>o.perk)))return '强化冲突';
+ if(pactActive(s,a)&&!armyMarks(s,a,b).some(k=>armyMarks(s,a,r).includes(k)))return '混沌印记不符';
+ return ''
+}
+function joinedLabel(s,a,r){
+ const b=r.body?a.list.find(o=>o.id===r.body):r;
+ if(!b)return '';
+ const attached=a.list.filter(o=>o.body===b.id);
+ const officer=attached.find(o=>guardRole(s,a,o,b)==='领袖')||attached[0];
+ return officer?'合编队名　'+byUnit(s,officer).name:''
+}
+const guardNotice=v=>v.char&&!v.role?'护卫　当前无领袖或辅助能力，不能附编护卫。':'';
 const pactMarks={'CHAOS UNDIVIDED':'混沌统合',KHORNE:'恐虐',TZEENTCH:'奸奇',NURGLE:'纳垢',SLAANESH:'色孽'};
 // Field URLs accept only numeric data. Keep these indices stable across versions.
 const markCodes=['','CHAOS UNDIVIDED','KHORNE','TZEENTCH','NURGLE','SLAANESH'];
@@ -619,6 +719,7 @@ function armyMarks(s,a,r){
 }
 function perkIssue(v,t,marks=[]){
  if(!t)return '';
+ if(v.ally&&t.en!=='Beacon Angelis')return '死亡守望盟军只能携带「死亡守望支援」的强化';
  const keys=new Set([...marks,...(v.ref?.keywords||[]),...(v.ref?.core||[]).map(k=>k.toUpperCase()),v.en.toUpperCase()]);
  for(const k of ['CAPTAIN','ANCIENT','CHAPLAIN','LIEUTENANT','LIBRARIAN','TECHMARINE'])if(v.en.toUpperCase().includes(k))keys.add(k);
  if(v.char)keys.add('CHARACTER');
@@ -771,7 +872,7 @@ const rosterRules=a=>rosterLimit(a)===2000
  ?{name:'突击',dp:3,perks:4,copies:3}
  :{name:'入侵',dp:2,perks:2,copies:2};
 const isBattleline=(v,a)=>v.line||a?.faction===4&&v.en.toUpperCase()==='OUTRIDER SQUAD'&&a.det.some(k=>expansion.get(4).det[k]?.name==='黑暗追击队')||typeof detachmentRules!=='undefined'&&detachmentRules.line(v,a);
-function copyLimit(v,a){return v.epic?1:(isBattleline(v,a)||v.transport?2:1)*rosterRules(a).copies}
+function copyLimit(v,a){return v.epic||v.ally?1:(isBattleline(v,a)||v.transport?2:1)*rosterRules(a).copies}
 const bonuses=s=>books[s].det.flatMap((d,i)=>d.perks.map(([name,pts],j)=>({...d.descriptions?.[j],key:i+'-'+j,name,pts,det:i,upgrade:d.descriptions?.[j]?.upgrade??name.includes('升级')})));
 // Derived rather than stored so old rosters and a change of detachment are priced consistently.
 function binding(s,a,u){
@@ -866,6 +967,13 @@ function auditRoster(s,a){
  const total=list.reduce((n,r)=>n+price(s,a,r).total,0),count=list.reduce((n,r)=>n+r.n,0);
  const dp=a.det.reduce((n,i)=>n+f.det[i].dp,0),powers=new Map(),joined=new Set(),keys=new Set(),unique=new Set();
  if(a.faction&&f.code!==a.faction)errors.add('军表阵营与席位不符');
+ const allies=list.filter(r=>byUnit(s,r).ally);
+ if(allies.length){
+  if(!watchActive(f,a))errors.add('请先移除死亡守望盟军，或保留「死亡守望支援」分遣队');
+  const officers=allies.filter(r=>byUnit(s,r).char);
+  if(officers.length>1||allies.length-officers.length>1)errors.add('死亡守望支援最多允许 1 支杀戮小队和 1 名死亡守望角色');
+  if(allies.some(r=>r.id===a.chief))errors.add('死亡守望盟军不能担任统帅')
+ }
  if(a.faction){
   const required=list.filter(r=>byUnit(s,r).ref?.mustWarlord);
   if(required.length&&!required.some(r=>r.id===a.chief))errors.add('须由最高统帅担任统帅');
@@ -896,12 +1004,12 @@ function auditRoster(s,a){
   }
   if(r.mark&&(!marks.includes(r.mark)||r.mark==='KHORNE'&&u.ref?.keywords?.includes('PSYKER')))flag(u.name+' 的混沌印记不符合条件');
   if(r.titan&&!titanOfficer(s,a,u))flag(u.name+' 需要钢铁重锤才能指定为角色');
-  if(u.role==='辅助'&&!r.body)flag(u.name+' 必须选择护卫');
+  if(officerProfile(s,a,u).role==='辅助'&&!r.body)flag(u.name+' 必须选择护卫');
   if(r.body){
    const b=list.find(v=>v.id===r.body);
    if(!b||!guardNames(u,trait).includes(byUnit(s,b).name)||b.body||b===r)flag(u.name+' 的护卫不合条件');
    if(b&&pactActive(s,a)&&!armyMarks(s,a,b).some(m=>marks.includes(m)))flag(u.name+' 和护卫须有相同的混沌印记');
-   const role=b&&trait?.body?.includes(byUnit(s,b).name)?trait.role:u.role;
+   const role=b?guardRole(s,a,r,b):u.role;
    const k=r.body+'-'+role;
    if(joined.has(k))flag('同一护卫不能重复加入'+role);joined.add(k)
   }
@@ -926,7 +1034,7 @@ function auditRoster(s,a){
    if(!t||!a.det.includes(t.det)){flag(u.name+' 的强化来源已移除');continue}
    if(perkIssue(u,t,marks))flag(u.name+' · '+t.name+'：'+perkIssue(u,t,marks));
    else if(!autoPerk(t))cautions.add(t.name+' 的特殊效果需手动裁定');
-   if(u.epic||u.ref?.noEnhancements||!t.upgrade&&!canCommand(s,a,u))flag(u.name+' 不满足强化条件');
+   if(u.epic||u.ref?.noEnhancements||!t.upgrade&&!u.char&&!canCommand(s,a,u))flag(u.name+' 不满足强化条件');
    if(keys.has(r.body||r.id))flag('联合单位只能携带一项强化');keys.add(r.body||r.id);
    const n=countPerk(powers,t);
    if(n>perkCopies(t))flag(t.name+' 数量超限 · 最多 '+perkCopies(t)+' 份')
@@ -956,7 +1064,7 @@ function readRoster(input){
    // 0 follows the normal equipment-aware selection. Positive numbers refer to
    // an in-role pose. Negative values refer to locally imported portrait IDs.
    if(v.faces!==undefined){
-    const frameChapter=a.faction?books[s].chapter:a.chapter;
+    const frameChapter=u.allyChapter||(a.faction?books[s].chapter:a.chapter);
     if(!Array.isArray(v.faces)||v.faces.length!==v.n||v.faces.some(n=>!Number.isSafeInteger(n)||n< -999999999999||n>=1000&&(!frameChapter||Math.floor(n/1000)!==frameChapter||!(n%1000)||typeof chapterCounts!=='undefined'&&n%1000>chapterCounts[frameChapter])))reject();
     if(v.faces.some(Boolean))record.faces=v.faces.slice()
    }
@@ -972,7 +1080,10 @@ function readRoster(input){
     if(v.trygonLeader!==true||s!==1||u.en!=='Trygon')reject();
     record.trygonLeader=true
    }
-   if(v.fit!==undefined){
+   if(v.fit!==undefined&&assaultSlots(u)){
+    if(!assaultKit(u,v.fit))reject();
+    if(v.fit!=='00')record.fit=v.fit
+   }else if(v.fit!==undefined){
     const sheet=u.profile?.layouts[v.n];
     if(!sheet||!sheet.slots.flat().some(pool=>pool.length>1))reject();
     const rows=decodeKit(sheet.slots,v.fit);
@@ -1066,7 +1177,7 @@ function openField(raw){
   const armies=readRoster({version,armies:parsed.map(([det,chief,entries,limit=1000,chapter,faction])=>({limit,det,chief,chapter:chapter||undefined,faction,list:entries.map(([id,u,n,gear,body,perk,fit,leader,trygon,faces,mark,titan])=>({id,u,n,gear,body,perk,note:'',faces:faces||undefined,...(mark?{mark:markCodes[mark]}:{}),...(titan?{titan:true}:{}),...(fit?{fit}:{}),...(leader?{clawLead:true}:{}),...(trygon?{trygonLeader:true}:{})}))}))});
   if(packField(armies)!==raw||fieldLimits(armies).length)return null;
   const teams=armies.map((a,s)=>a.list.map((r,i)=>{
-   const upgrade=extra(s,r,a),marks=armyMarks(s,a,r),v=daemonProfile(byUnit(s,r),marks[0],upgrade,warpLords(s,a)),asCharacter=canCommand(s,a,v)&&(v.char||r.titan||!!upgrade||r.id===a.chief||!!r.trygonLeader);
+   const upgrade=extra(s,r,a),marks=armyMarks(s,a,r),v=daemonProfile(officerProfile(s,a,byUnit(s,r)),marks[0],upgrade,warpLords(s,a)),asCharacter=v.char||canCommand(s,a,v)&&(v.char||r.titan||!!upgrade||r.id===a.chief||!!r.trygonLeader);
    return {s,i,r,v,marks,asCharacter,chief:r.id===a.chief,cost:price(s,a,r).total,upgrade,auto:autoPerk(upgrade),windowLabel:perkWindow(upgrade),rows:kitRows(v,r),indices:v.profile?null:refKitIndices(v,r),shield:pairedShield(v)&&shieldLead(r)}
   }));
   return {armies,teams,books:books.slice(),limit:armies[0].limit,detachments:armies.map((a,s)=>[a.det.map(i=>books[s].det[i].name).join('、')||'未选分遣队',auditRoster(s,a).dp])}
@@ -1125,7 +1236,7 @@ function readDrafts(){
 }
 function formationInfo(s,a){
  const audit=auditRoster(s,a),reason=fieldProblems(s,a,audit);
- return {...audit,reason,eligible:!reason.length,chief:books[s].units[a.list.find(r=>r.id===a.chief)?.u]?.name||'未指定统帅'}
+ return {...audit,reason,eligible:!reason.length,chief:unitAt(books[s],a.list.find(r=>r.id===a.chief)?.u)?.name||'未指定统帅'}
 }
 const formationType=v=>v.info.eligible?'可出战':v.info.errors.length?'待调整':'手动推演';
 function formationOptions(s,working,limit=1000){
@@ -1244,6 +1355,16 @@ const expansion=(()=>{
   sets.set(f.code,{...f,units,det,key:chapter?'chapter-'+chapter:f.slug,marine:!!chapter&&chapter!==12})
  }
  const list=[...sets.values()],get=n=>sets.get(n)||originals[n];
+ // Persist by explicit English card identity, independent of catalogue sorting.
+ const watch=list.find(f=>f.slug==='deathwatch');
+ if(watch){
+  const allies=['Deathwatch Terminator Squad','Deathwatch Veterans','Decimus Kill Team','Fortis Kill Team','Indomitor Kill Team','Spectrus Kill Team','Talonstrike Kill Team','Watch Captain Artemis','Watch Master'].map(en=>{
+   const v=watch.units.find(u=>u.group===watch.slug&&u.en===en);
+   if(!v||!(v.char||v.ref.keywords.includes('KILL TEAM')))throw Error('死亡守望盟军数据卡不符 '+en);
+   return {...v,ally:true,allyBook:watch.code,allyChapter:watch.chapter,ref:{...v.ref,noWarlord:true}}
+  });
+  for(const f of [originals[0],...list])if(f.det.some(d=>d.name==='死亡守望支援'))f.allies=allies
+ }
  // Keep navigation groups separate from book identifiers and battle seats.
  const groups=[
   {name:'星际战士与独立战团',codes:[0,...list.filter(f=>f.chapter).map(f=>f.code)]},
@@ -1287,6 +1408,7 @@ const expansion=(()=>{
   return v.artInfo?.titles?.[i]||(v.artInfo?.leader?(i?'队员 '+i:v.artInfo.leader):'队员 '+(i+1))
  }
  function portrait(v,r,i,code){
+  if(v.ally)code=v.allyBook;
   const f=get(code),art=v.pictures||[],choice=r.faces?.[i]||0;
   const resolve=p=>typeof p==='number'?data.pool[p]:tokenSkins.url(p);
   if(choice>=1000&&Math.floor(choice/1000)===f.chapter){
@@ -1387,7 +1509,8 @@ const expansion=(()=>{
   out.det=out.det.map(det);
   if(out.det.includes(-1))return null;
   for(const r of out.list){
-   r.u=f.units.findIndex(v=>v.nativeIndex===r.u);if(r.u<0)return null;
+   if(!(unitAt(originals[0],r.u)?.ally&&unitAt(f,r.u)?.ally))r.u=f.units.findIndex(v=>v.nativeIndex===r.u);
+   if(r.u<0)return null;
    if(r.perk){
     const [source,index]=r.perk.split('-').map(Number),to=det(source);
     const perk=originals[0].det[source]?.perks[index]?.[0],id=f.det[to]?.perks.findIndex(([name])=>name===perk);
@@ -1845,7 +1968,215 @@ function missionPicker(el,{force,mode=0,chosen=[null,null],working=readDrafts(),
 
  return {readMatches:savedBattles,deleteBattle,trashIcon}
 })();
- const el=id=>document.getElementById(id);
+ // Short, non-musical weapon sounds. Synthesize once per family, entirely offline.
+// Sample noise, variation and playback use no battle state or game random numbers.
+const battleSound=(()=>{
+ const key='W11-battle-audio-v1',defaults={volume:40,muted:false};
+ let ctx,master,options=load(),unavailable=false,persistent=true,variation=0;
+ const buffers=new Map(),voices=new Set();
+ function load(){
+  try{
+   const o=JSON.parse(localStorage.getItem(key));
+   if(o&&Number.isInteger(o.volume)&&o.volume>=0&&o.volume<=100)return {volume:o.volume,muted:o.muted===true}
+  }catch{}
+  return {...defaults}
+ }
+ function synth(kind){
+  const rate=32000,buf=ctx.createBuffer(1,rate*.72,rate),samples=buf.getChannelData(0);
+  let seed=7631,end=0;
+  const tau=2*Math.PI,random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2147483648)-1;
+  // Per-layer envelope in milliseconds. Decay and pitch can sweep independently.
+  function layer(at,duration,level,fn,rise=1){
+   const offset=at*32,len=duration*32;
+   end=Math.max(end,offset+len);
+   for(let i=0;i<len;i++){
+    const x=i/len,t=i/rate;
+    samples[offset+i]+=level*Math.min(1,i/(rise*32))*Math.exp(-4.6*x)*(1-x*x)*fn(x,t)
+   }
+  }
+  function body(at,ms,level,from,to,rise){
+   let phase=0;
+   layer(at,ms,level,x=>Math.sin(phase+=tau*(to+(from-to)*Math.exp(-8*x))/rate),rise)
+  }
+  function grit(at,ms,level,cutoff,low=0,rise=1){
+   let smooth=0,bass=0;
+   const k=1-Math.exp(-tau*cutoff/rate),roll=1-Math.exp(-tau*low/rate);
+   layer(at,ms,level,()=>{
+    smooth+=(random()-smooth)*k;bass+=(smooth-bass)*roll;return (smooth-bass)/Math.sqrt(k)
+   },rise)
+  }
+  function crack(strength){grit(0,60,strength,9500,980,.3);body(0,85,.31,480,94,.4)}
+  function steel(at,level){
+   for(const f of [1103,1791,2710])body(at,182,level,f,f*.96)
+  }
+  switch(kind){
+   case 'rail':crack(.95);grit(12,370,.41,3100,530);body(4,210,.28,1640,142);body(0,260,.61,223,57);break;
+   case 'laser':body(0,196,.59,2000,258);body(0,168,.23,3210,489);grit(1,120,.32,6600,1800);break;
+   case 'plasma':body(0,90,.32,182,980,19);body(31,348,.57,1140,61);body(34,270,.26,1620,175);grit(28,328,.59,1750,105);break;
+   case 'melt':body(0,345,.52,603,70);grit(0,460,.77,1350,85,8);grit(16,296,.35,5100,900);break;
+   case 'arc':for(const t of [0,31,46,94,129]){grit(t,52,.71,10900,920);body(t,88,.33,1325,139)}break;
+   case 'fire':grit(0,562,.92,700,74,54);grit(21,530,.35,5300,840,74);body(0,250,.34,180,50,12);break;
+   case 'shell':crack(.69);body(0,490,.76,142,37);grit(8,655,.81,500);grit(45,417,.38,2240,230,20);break;
+   case 'spore':case 'acid':
+    grit(0,346,.63,kind==='spore'?1040:5300,380,12);
+    for(let j=0;j<7;j++)body(j*19,78,.31,300+j*101,kind==='spore'?72:273);
+    break;
+   case 'whip':grit(0,215,.51,3900,400,58);crack(.39);grit(92,91,.83,8400,510);break;
+   case 'slash':case 'claw':case 'chain':
+    grit(0,289,.74,2800,248,68);
+    if(kind==='chain')for(let i=0;i<13;i++)grit(i*14,36,.56,2180,130);
+    else if(kind==='claw')for(const t of [42,73,112])grit(t,80,.53,6420,620);
+    else steel(56,.105);
+    break;
+   case 'smash':grit(0,323,.81,860,96,54);body(0,285,.48,320,47,33);break;
+   case 'guard':grit(0,104,.78,7410,450);steel(0,.2);body(0,145,.36,461,213);break;
+   case 'shield':body(0,310,.47,313,675);body(0,383,.31,416,805);grit(0,171,.4,1260);break;
+   case 'absorb':grit(0,232,.69,580,135);body(0,250,.44,202,54);break;
+   case 'break':body(0,514,.87,138,42);grit(0,521,.81,1380);grit(86,300,.53,6100,610);steel(122,.105);break;
+   case 'burn':grit(0,167,.88,2410);body(0,240,.6,286,70);grit(24,378,.42,7940,1680);break;
+   case 'rend':grit(0,185,.81,970);body(0,164,.76,250,66);for(const t of [22,49,88])grit(t,94,.4,3730,256);break;
+   case 'hit':body(0,186,.79,297,72);grit(0,211,.74,1780,90);steel(12,.094);break;
+   default:crack(.86);body(1,245,.7,226,56);grit(0,296,.72,820);grit(58,109,.27,4800,1200)
+  }
+  // Small early reflections add depth while keeping rapid volleys intelligible.
+  for(let i=end-1;i>=0;i--){samples[i+1200]+=samples[i]*.14;samples[i+1824]+=samples[i]*.08}
+  const clip=ctx.createBuffer(1,end+1824,rate),data=clip.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.tanh(samples[i]*1.4)*.8;
+  return clip
+ }
+ const silent=()=>options.muted||!options.volume;
+ function level(){
+  if(master)master.gain.setTargetAtTime(silent()?0:.72*(options.volume/100)**1.25,ctx.currentTime,.012)
+ }
+ function unlock(){
+  if(unavailable||silent())return;
+  try{
+   if(!ctx){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    ctx=new Audio();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);level();
+   }
+   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{if(dialog.open)reflect()})
+  }catch{unavailable=true;if(dialog.open)reflect()}
+ }
+ function stop(){
+  for(const node of voices)node.stop();
+  voices.clear()
+ }
+ function cue(kind,delay=0,gain=1){
+  if(!ctx||!master||unavailable||silent()||document.hidden||ctx.state!=='running')return;
+  try{
+   if(!buffers.has(kind))buffers.set(kind,synth(kind));
+   // Limit simultaneous voices in accelerated AI turns and large squads.
+   if(voices.size>=8){const oldest=voices.values().next().value;oldest.stop();voices.delete(oldest)}
+   const node=ctx.createBufferSource(),mix=ctx.createGain();
+   node.buffer=buffers.get(kind);node.playbackRate.value=[1,.965,1.045,.99,1.025][variation++%5];
+   mix.gain.value=gain;node.connect(mix);mix.connect(master);
+   node.onended=()=>{voices.delete(node);node.disconnect();mix.disconnect()};
+   node.start(ctx.currentTime+delay/1000);voices.add(node)
+  }catch{unavailable=true;if(dialog.open)reflect()}
+ }
+ // The battle renderer supplies known visual families. Expanded books and lessons
+ // also use localised and English profile names, including entirely new weapons.
+ function family(name,melee=false,fallback){
+  if(melee&&/链锯|链剑|chain(sword|axe|fist)/i.test(name))return 'chain';
+  if(fallback&&fallback!=='bolt'&&fallback!=='slash')return fallback;
+  if(melee)return /锤|拳|钳|撞|冲击|fist|hammer|ram/i.test(name)?'smash':
+   /爪|镰|尾刺|牙|claw|talon|fang/i.test(name)?'claw':/鞭|whip/i.test(name)?'whip':'slash';
+  if(/等离子|离子|巫火|灵能|plasma|psychic/i.test(name))return 'plasma';
+  if(/热熔|熔融|melta|fusion/i.test(name))return 'melt';
+  if(/激光|光束|lascannon|lasgun|laser/i.test(name))return 'laser';
+  if(/雷电|电弧|特斯拉|tesla|shock|lightning/i.test(name))return 'arc';
+  if(/狙击|磁轨|轨道枪|sniper|railgun/i.test(name))return 'rail';
+  if(/毒|酸|胆汁|venom|acid|bile/i.test(name))return 'acid';
+  if(/孢|虫|刺|spore|barb/i.test(name))return 'spore';
+  if(/火焰|喷火|焚烧|烈焰|洪流|flame|inferno/i.test(name))return 'fire';
+  if(/导弹|榴弹|火箭|炸药|炮组|主炮|战斗炮|missile|grenade|rocket|cannon/i.test(name))return 'shell';
+  return 'bolt'
+ }
+ function attack(family,count=1,fast=false,delay=0){
+  if(count<1)return;
+  const burst=fast?1:Math.min(count,['bolt','arc','spore','acid','chain'].includes(family)?3:['fire','shell','smash'].includes(family)?1:2);
+  for(let j=0;j<burst;j++)cue(family,delay+j*(['slash','claw','chain'].includes(family)?107:66),(j?.61:.92)*(fast?.68:1))
+ }
+ function impacts(family,events,delay=0,fast=false){
+  const heard=new Set();
+  for(const e of events){
+   const tone=e.kind==='inv'?'shield':e.kind==='pain'?'absorb':e.blocked?'guard':e.removed?'break':
+    ['plasma','laser','melt','fire','arc'].includes(family)?'burn':
+    ['acid','spore','claw','whip','chain','slash'].includes(family)?'rend':'hit';
+   if(heard.has(tone))continue;
+   heard.add(tone);
+   cue(tone,delay+(e.offset||0)*(fast?.23:1),(heard.size===1?.9:.62)*(fast?.72:1))
+  }
+ }
+ const dialog=document.createElement('dialog');
+ dialog.id='soundPanel';dialog.setAttribute('aria-labelledby','soundTitle');
+ dialog.innerHTML='<div class="soundHeading"><h2 id="soundTitle">音效设置</h2><button type="button" data-sound-close aria-label="关闭音效设置">×</button></div>'+
+  '<div class="soundVolume"><label for="soundLevel">战斗音量</label><output for="soundLevel"></output></div>'+
+  '<input type="range" id="soundLevel" min="0" max="100" step="1" autofocus>'+
+  '<div class="soundVolume"><span>武器攻击和受击共用此音量</span><button type="button" id="soundMute">静音</button></div>'+
+  '<fieldset><legend>试听</legend><div>'+[['bolt','爆矢齐射'],['plasma','等离子'],['chain','链锯剑'],['hit','受击']].map(([k,name])=>
+   '<button type="button" data-listen="'+k+'"><span aria-hidden="true">▶</span> '+name+'</button>').join('')+'</div></fieldset>'+
+  '<p role="status"></p>';
+ document.body.append(dialog);
+ const slider=dialog.querySelector('input'),mute=dialog.querySelector('#soundMute');
+ function reflect(){
+  slider.value=options.volume;
+  slider.setAttribute('aria-valuetext',options.volume+'%');
+  dialog.querySelector('output').textContent=options.volume+'%';
+  mute.textContent=silent()?'取消静音':'静音';
+  for(const b of dialog.querySelectorAll('[data-listen]'))b.disabled=silent()||unavailable;
+  dialog.querySelector('[role=status]').textContent=unavailable?'浏览器暂不支持音频播放。':!persistent?'当前浏览器无法保存，设置仅在本页有效。':
+   silent()?'已静音，调高音量即可恢复。':'调节即时生效，设置自动保存在本机。';
+  for(const b of document.querySelectorAll('[data-sound-open]')){
+   b.title='音效设置 · '+(silent()?'已静音':options.volume+'%');
+   b.classList.toggle('soundOff',silent())
+  }
+ }
+ function change(){
+  if(silent())stop();else unlock();
+  level();
+  try{localStorage.setItem(key,JSON.stringify(options));persistent=true}catch{persistent=false}
+  reflect()
+ }
+ slider.addEventListener('input',()=>{options.volume=Number(slider.value);options.muted=false;change()});
+ mute.onclick=()=>{options.muted=!silent();if(!options.muted&&!options.volume)options.volume=defaults.volume;change()};
+ dialog.onkeydown=e=>e.stopPropagation();
+ dialog.querySelector('[data-sound-close]').onclick=()=>dialog.close();
+ dialog.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-listen]');if(!b||b.disabled)return;
+  unlock();if(!ctx)return;
+  if(ctx.state!=='running')try{await ctx.resume()}catch{dialog.querySelector('[role=status]').textContent='浏览器未允许播放音效。';return}
+  if(!dialog.open)return;
+  stop();const k=b.dataset.listen;
+  if(k==='hit')impacts('',[{kind:'hit'}]);else attack(k,k==='bolt'?3:1)
+ });
+ // Only user gestures unlock playback. Never queue sounds while loading a saved game.
+ for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
+  if(e.isTrusted&&(!ctx||ctx.state!=='running')&&(!document.getElementById('command')||e.target.closest('[data-sound-open]')))unlock()
+ },true);
+ document.addEventListener('click',e=>{
+  const manual=e.target.closest('[data-weapon-sound]');
+  if(manual){
+   const voice=manual.closest('[data-voice]').dataset.voice;
+   if(silent()){reflect();dialog.showModal();return}
+   if(manual.dataset.weaponSound==='attack')attack(voice);
+   else impacts(voice,[{kind:'hit'}]);
+   return
+  }
+  if(!e.target.closest('[data-sound-open]'))return;
+  reflect();dialog.showModal()
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('pagehide',stop);
+ function refresh(){options=load();if(silent())stop();level();reflect()}
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refresh()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+ reflect();
+ return {family,attack,impacts,stop,dialog}
+})();
+
+const el=id=>document.getElementById(id);
 const primary=el('primary'),branch=el('branch'),tip=el('tip'),guide=el('guide');
 const lists=[...branch.querySelectorAll('.list')];
 const entries=list=>[...list.children].filter(a=>!a.hidden&&!a.classList.contains('deleteSave'));
@@ -1932,6 +2263,7 @@ for(const event of ['pointerover','focusin'])command.addEventListener(event,e=>{
  if(target)aim(target)
 });
 window.addEventListener('keydown',e=>{
+ if(e.target.closest?.('[data-sound-open]')&&['Enter',' '].includes(e.key))return;
  if(guide.open||document.querySelector('.removeBattle')||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();back();return}
  if(!aimed)return;
@@ -1956,4 +2288,4 @@ window.addEventListener('pageshow',e=>{if(e.persisted){loadSaves();render()}});
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith('W11-patrol-snapshot-11-')){loadSaves();render()}});
 loadSaves();render();
 
-</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71eeb970bbc481b',t:'MTc5ODYxMTQzNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71eeb970bbc481b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
+</script></body></html>
