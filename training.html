@@ -943,6 +943,7 @@ nav .localBadge{margin:0 6px 0 0}
 }
 .scProjection::after{bottom:0;left:28%;right:28%;height:2px;background:var(--sc-score);box-shadow:0 0 12px 2px rgb(var(--sc-glow)/.9)}
 .scHead{display:flex;gap:8px;align-items:center;padding:1px 0 10px}
+.scHead .scRemain{display:inline-block;font:500 12px/1.4 "Microsoft YaHei",sans-serif;vertical-align:middle;color:var(--sc-label);margin-left:8px;white-space:nowrap}
 .scHead .localBadge{color:white;filter:drop-shadow(0 0 4px rgb(var(--sc-glow)/.65))}
 .scHead small{display:block;font-size:11px;color:var(--sc-label);letter-spacing:.05em}
 #missionCards h2{font:700 16px/1.45 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:var(--sc-fg);letter-spacing:.09em}
@@ -958,6 +959,14 @@ nav .localBadge{margin:0 6px 0 0}
 #missionCards .scDetail{color:var(--sc-score);font-weight:600;font-size:13px;overflow-wrap:anywhere}
 .scVP{display:flex;align-items:center;gap:6px;margin-top:auto;border-top:1px dashed rgb(var(--sc-glow)/.38);padding-top:8px;color:var(--sc-score);text-shadow:0 0 11px rgb(var(--sc-glow)/.38);font-size:15px;line-height:1.45}
 .scVP::before{content:"";width:7px;height:7px;transform:rotate(45deg);margin-inline:2px;flex:none;background:currentColor;box-shadow:0 0 7px currentColor}
+.scEarned{display:flex;align-items:center;justify-content:space-between;gap:6px;background:linear-gradient(90deg,rgb(var(--sc-glow)/.15),rgb(var(--sc-glow)/.05));border-left:2px solid var(--sc-score);padding:3px 9px;line-height:1.4;color:var(--sc-label);font-size:12px}
+.scEarned strong{font:700 17px/1.4 Consolas,monospace;color:var(--sc-score);text-shadow:0 0 10px rgb(var(--sc-glow)/.4);white-space:nowrap}
+.scBooked{display:flex;gap:2px 12px;flex-wrap:wrap;font-size:12px;line-height:1.5;align-items:baseline}
+.scBooked span{white-space:nowrap}
+.scBooked span:first-child{color:var(--sc-label,#a4bfba)}
+.scBooked b{color:var(--sc-score,#f1da9e)}
+#missionRail .scBooked{flex-direction:column;align-items:stretch;gap:4px}
+#missionRail .scBooked button{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;font-size:12px;white-space:nowrap}
 .scControls{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding-top:10px;color:var(--sc-fg);font-size:12px;line-height:1.55}
 #missionCards .scControls .scCost{color:var(--sc-label)}
 #missionCards button,.scControls select{color:var(--sc-fg);background:rgb(var(--sc-ink)/.78);border:1px solid rgb(var(--sc-glow)/.52);font-size:14px;line-height:1.45;padding:8px 10px;border-radius:3px;cursor:pointer}
@@ -1291,6 +1300,51 @@ dialog.removeBattle{box-sizing:border-box;border-radius:10px;color:#f3ebdc;backg
  #missionCards .scProjection.scFracture{animation:scSplit .19s steps(2) infinite!important}
  #missionCards .scFracture::after{bottom:42%;left:0;right:0;background:white;box-shadow:0 0 18px 6px #fff}
 }
+
+.manualWeaponAudio{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.manualWeaponAudio button{font-size:13px;padding:5px 10px}
+[data-sound-open]{display:inline-flex;align-items:center;justify-content:center;gap:.42em;white-space:nowrap}
+[data-sound-open] svg{width:1.16em;height:1.16em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[data-sound-open].soundOff .soundWaves,[data-sound-open]:not(.soundOff) .soundCross{display:none}
+footer [data-sound-open]{padding:.37em .8em;border-radius:4px;border:1px solid var(--edge);color:var(--text)}
+footer [data-sound-open]:hover{border-color:var(--focus);color:var(--focus)}
+#gameRoot header .utility{flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:921px) and (max-width:1260px){
+ #gameRoot .utility [data-sound-open] span{display:none}
+ #gameRoot .utility [data-sound-open]{min-height:32px;min-width:32px}
+ #gameRoot header .utility{gap:4px}
+ #gameRoot header .utility>*{padding-inline:6px}
+}
+@media(min-width:921px) and (max-width:980px){
+ #gameRoot header .utility>*{padding-inline:5px;font-size:12px}
+}
+#soundPanel{
+ --tone:var(--cmd-accent,#8de5d4);--rim:var(--line,#395c56);--deck:var(--paper,#102421);
+ width:min(394px,94vw);max-width:94vw;max-height:91dvh;overflow:auto;margin:auto;
+ padding:clamp(16px,4vw,24px);border:1px solid var(--rim);border-top:3px solid var(--tone);
+ border-radius:8px;background:linear-gradient(140deg,var(--cmd-raised,#183631),var(--deck) 65%);
+ box-shadow:0 18px 55px #0009;color:#eaf4f2;font:14px/1.55 "Microsoft YaHei",sans-serif
+}
+#soundPanel::backdrop{background:rgba(2,8,12,.67)}
+#soundPanel .soundHeading,#soundPanel .soundVolume{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#soundPanel .soundHeading{padding-bottom:14px;margin-bottom:17px;border-bottom:1px solid var(--rim)}
+#soundPanel h2{font:700 22px/1.4 "Microsoft YaHei",sans-serif;letter-spacing:.06em;margin:0;color:#f4f6f4}
+#soundPanel button{font:inherit;margin:0;min-height:34px;min-width:34px;border-radius:5px;border:1px solid var(--rim);background:rgba(0,0,0,.19);color:inherit;padding:6px 12px;cursor:pointer}
+#soundPanel [data-sound-close]{padding:0;font-size:21px;line-height:1}
+#soundPanel button:enabled:hover{color:var(--tone);border-color:var(--tone)}
+#soundPanel button:disabled{opacity:.44;cursor:default}
+#soundPanel :focus-visible{outline:2px solid var(--tone);outline-offset:3px}
+#soundPanel output{font:700 22px/1.3 Consolas,monospace;color:var(--tone)}
+#soundPanel label{font-size:16px;font-weight:600}
+#soundPanel input[type=range]{accent-color:var(--tone);display:block;width:100%;height:30px;min-height:0;margin:8px 0;cursor:pointer;padding:0;border:none}
+#soundPanel fieldset{margin:14px 0 0;border:none;padding:0;min-width:0}
+#soundPanel legend{margin-bottom:8px;padding:0;color:var(--tone);font-weight:600}
+#soundPanel fieldset div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#soundPanel fieldset button{min-height:41px;padding:5px}
+#soundPanel [aria-hidden]{color:var(--tone);font-size:11px;margin-right:3px}
+#soundPanel p,#soundPanel .soundVolume span{font-size:13px;color:var(--dim,#abc2bd);margin:0}
+#soundPanel p{margin-top:15px}
+#soundPanel #soundMute{flex:none;color:var(--tone)}
 </style><script src="expansion.js"></script></head>
 <body>
 <section id="staging" hidden><div class="hubTop">
@@ -1364,7 +1418,7 @@ dialog.removeBattle{box-sizing:border-box;border-radius:10px;color:#f3ebdc;backg
  <path d="M112 227H144" stroke="#eab76b" stroke-width="5"/>
 </g></svg><div><small>‹ 返回主菜单</small><h1>战锤40k</h1></div></a>
  <div id="scores"></div>
- <div class="utility"><a id="switchMode" href="training.html#squad">中继站教学</a><button data-act="fx" id="fxToggle" title="切换武器与受击动画">特效 开</button><button data-act="land">地形</button><button data-act="help">规则</button><button data-act="records">战报</button><button data-act="new" title="重开本局" aria-label="重开本局">↻</button></div>
+ <div class="utility"><a id="switchMode" href="training.html#squad">中继站教学</a><button data-act="fx" id="fxToggle" title="切换武器与受击动画">特效 开</button><button type="button" data-sound-open aria-label="音效设置" aria-haspopup="dialog" title="音效设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="soundWaves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="soundCross" d="m16 9 6 6m0-6-6 6"/></svg><span>音效设置</span></button><button data-act="land">地形</button><button data-act="help">规则</button><button data-act="records">战报</button><button data-act="new" title="重开本局" aria-label="重开本局">↻</button></div>
 </header>
 <section class="arena">
  <section id="deploymentRail" hidden aria-label="部署编队"></section>
@@ -1567,7 +1621,7 @@ const detachmentRules=(()=>{
  add('突击兄弟会','Assault Brethren','突击条令额外一次。');
  add('奥特拉玛之刃','Blade of Ultramar','编入卡尔加后，突击、毁灭者和战术条令每战各可额外使用一次。');
  add('陶钢哨兵','Ceramite Sentinels','按公开阵营包第 9 页，地形内重掷命中和致伤骰 1。禁命中重掷仍适用。莱山德或加拉顿所在队始终视为驻防。','社区资料仅列重掷致伤骰 1，当前对局按公开阵营包结算。',sentinels);
- add('死亡守望支援','Deathwatch Support','','杀戮小队依条令获得加成，当前目录无对应盟军。');
+ add('死亡守望支援','Deathwatch Support','应用后可在单位目录选取最多 1 支死亡守望杀戮小队和 1 名死亡守望角色。盟军不能担任统帅，只能携带本分遣队的强化。杀戮小队在毁灭者条令下获得连击 1，战术条令下获得致命一击，突击条令下攻击 9″ 内敌人获得精准。天使信标也需杀戮小队才能生效。','');
  add('毁灭兄弟会','Devastator Brethren','毁灭者条令额外一次。');
  add('铸造之父的探寻者','Forgefather’s Seekers','毁灭者条令额外一次，12″ 内射击力量 +1。编入伏尔甘·赫斯坦后，焚狱者小队突进或后撤后仍可执行行动，行动不妨碍射击。');
  add('铁拳特遣队','Gauntlet Task Force','己方射击阶段运输载具射击后可指定一支命中的敌队，本回合下车的单位攻击该目标获得连击 1。');
@@ -1577,9 +1631,9 @@ const detachmentRules=(()=>{
  add('铁卫勇士','Ironclad Champions','无畏机甲重掷命中骰 1，受禁重掷限制。');
  add('钢铁风暴矛头','Ironstorm Spearhead','非步行载具每次射击可各重掷一颗命中骰与一颗致伤骰。');
  add('美杜莎之怒','Medusa’s Wrath','每次射击或近战可重掷一颗命中、致伤或伤害骰。指定钢铁之手角色 6″ 内三种可各重掷一颗。');
- add('恐惧暗影部队','Phobos Shadow Force','侦察小队与 PHOBOS 射击后可保留隐藏或移动 D6″，后者本回合禁止冲锋。');
+ add('恐惧暗影部队','Phobos Shadow Force','福波斯（PHOBOS）单位与侦察小队每次射完立即二选一。让本次射击不影响隐藏资格，或未接战时正常移动最多 D6″。选择移动后，本回合不能冲锋。');
  add('恐惧震慑部队','Phobos Shock Force','移动阶段结束时隐藏的 PHOBOS 单位本回合重掷致伤骰 1。');
- add('影标之爪','Shadowmark Talon','敌方射击阶段相距超过 12″ 时获得隐匿，侦察小队与 PHOBOS 被侦测距离 −3″。敌方近战阶段末可花 1 CP 让一支未接战步兵转入战略预备队。艾索·沙恩在场时每轮可减免一次。');
+ add('影标之爪','Shadowmark Talon','敌方射击时，相距超过 12″ 获得隐匿，侦察小队和 PHOBOS 被侦测距离 −3″。每个敌方近战阶段末可用一次「遁入黑暗」，花 1 CP 将一支未接战的星际战士步兵转入战略预备队。艾索·沙恩在场时全军每轮一次减 1 CP。战中撤回的队伍不受第 3 轮末移除限制，第 2 轮起可在己方移动阶段重新入场。');
  add('矛尖特遣队','Spearpoint Task Force','突击或战术条令合计额外一次，骑乘和速攻艇突进 +1。近战阶段末，苏博登可汗所在队若本阶段有战斗资格，未接战时可正常移动，接战时可后撤。');
  add('风暴骑枪特遣队','Stormlance Task Force','骑乘单位与速攻艇移动属性 +2″。');
  add('战术兄弟会','Tactical Brethren','战术条令额外一次。');
@@ -1598,7 +1652,8 @@ const detachmentRules=(()=>{
  add('战斗生物总攻','Warrior Bioform Onslaught','泰伦武士获得战线，泰伦武士及两型武士首领获得 5+ 特保。','',pack+4);
  function explain(name){
   const row=entries.get(name);if(!row)return '';
-  return '<small class="detachmentNote"><b>'+row.status+' · 独特规则</b>　'+row.auto+(row.manual?'　'+row.manual:'')+
+  const describe=typeof ruleTextWithTips==='function'?ruleTextWithTips:s=>s;
+  return '<small class="detachmentNote"><b>'+row.status+' · 独特规则</b>　'+describe(row.auto)+(row.manual?'　'+describe(row.manual):'')+
    '　<a target="_blank" rel="noopener" href="'+row.source+'">'+row.en+' ↗</a></small>'
  }
  // Defer all references to the game until the roster and battlefield exist.
@@ -1669,14 +1724,26 @@ const detachmentRules=(()=>{
 })();
 
 // Point book v1.7. Only ids and quantities from a saved roster are trusted after validation.
-const version='v1.7',byUnit=(side,r)=>books[side].units[r.u];
+// Keep native catalogue indexes and old draft IDs stable. Reserve a separate
+// range within the field roster's 200 IDs per player for borrowed datasheets.
+const allyOffset=150;
+function unitAt(f,i){return f.units[i]??(Number.isInteger(i)&&i>=allyOffset?f.allies?.[i-allyOffset]:undefined)}
+const version='v1.7',byUnit=(side,r)=>unitAt(books[side],r.u);
+const watchActive=(f,a)=>!!f.allies?.length&&a.det.some(i=>f.det[i]?.name==='死亡守望支援');
+function supplyUnits(f,a){
+ const own=f.units.map((v,i)=>[v,i]);
+ return watchActive(f,a)?[...f.allies.map((v,i)=>[v,allyOffset+i]),...own]:own
+}
+function allyFull(f,a,v){
+ return v.ally&&a.list.some(r=>{const other=unitAt(f,r.u);return other.ally&&other.char===v.char})
+}
 const gearList=u=>u.gear||[];
 const titanOfficer=(s,a,v)=>a.faction&&v.ref?.keywords?.includes('TITANIC')&&a.det.some(i=>books[s].det[i].en==='Steel Hammer');
-const canCommand=(s,a,v)=>!!v.char||titanOfficer(s,a,v)||s===1&&v.en==='Trygon'&&a.det.some(i=>books[s].det[i].name==='地底突袭');
+const canCommand=(s,a,v)=>!v.ally&&(!!v.char||titanOfficer(s,a,v)||s===1&&v.en==='Trygon'&&a.det.some(i=>books[s].det[i].name==='地底突袭'));
 const trygonRole=(s,a,r)=>s===1&&byUnit(s,r).en==='Trygon'&&canCommand(s,a,byUnit(s,r))&&!!(r.trygonLeader||r.perk||r.id===a.chief);
 const pairedShield=v=>v.en==='Terminator Assault Squad';
 const makeEntry=(s,u,id,n=0)=>{
- const v=books[s].units[u];n=n||+Object.keys(v.tiers[0])[0];
+ const v=unitAt(books[s],u);n=n||+Object.keys(v.tiers[0])[0];
  return {id,u,n,gear:gearList(v).map(()=>0),body:0,perk:'',note:''}
 };
 const shieldLead=r=>r.gear[0]===r.n||r.gear[0]>0&&!r.clawLead;
@@ -1751,9 +1818,24 @@ function paidChoices(v,r,i){
   return !!expansionKit(v,{...r,gear})
  })
 }
+// The foot Assault Intercessors use reference weapons, unlike the jump-pack squad.
+// Keep only the two sergeant choices in the roster; the other models stay stock.
+function assaultSlots(v){
+ if(v.en!=='Assault Intercessor Squad'||v.profile||!v.ref)return null;
+ const choices=[['Heavy Bolt Pistol','Hand Flamer','Plasma Pistol - Standard'],['Chainsword','Power Fist','Power Weapon','Thunder Hammer']];
+ const slots=choices.map(pool=>pool.map(en=>v.ref.guns.findIndex(g=>g.en===en)));
+ return slots.flat().includes(-1)?null:slots
+}
+function assaultKit(v,fit){
+ const slots=assaultSlots(v);
+ if(!slots||typeof fit!=='string'||!/^\d{2}$/.test(fit))return null;
+ const pair=slots.map((pool,i)=>pool[+fit[i]]);
+ return pair.some(k=>k===undefined)?null:pair
+}
 function refKitIndices(v,r){
  if(v.expanded)return expansionKit(v,r);
  const rows=v.ref.kits[r.n].map(a=>a.slice());
+ if(r.fit&&assaultSlots(v))rows[0]=assaultKit(v,r.fit)||rows[0];
  r.gear.forEach((n,j)=>{
   const swap=v.ref.paid[j];if(!swap||!n)return;
   const start=swap.excludeLeader||pairedShield(v)&&!shieldLead(r)?1:0;
@@ -1766,6 +1848,32 @@ function refKitIndices(v,r){
  return rows
 }
 const guardNames=(u,t)=>[...new Set([...(u.body||[]),...(t?.body||[])])];
+// Captain of the Honour Guard depends on the muster roster, not on whether
+// Calgar is alive or leading this particular unit. Keep the source card intact.
+function officerProfile(s,a,v){
+ if(v.en!=='Cato Sicarius'||!a.list.some(t=>byUnit(s,t)?.en==='Marneus Calgar'))return v;
+ return {...v,role:'辅助',ref:{...v.ref,core:v.ref.core.map(k=>k==='Leader'?'Support':k)}}
+}
+function guardRole(s,a,r,b){
+ const trait=extra(s,r,a);
+ return trait?.body?.includes(byUnit(s,b).name)?trait.role:officerProfile(s,a,byUnit(s,r)).role
+}
+function guardConflict(s,a,r,b){
+ if(b.body)return '已附编到其他单位';
+ const joined=a.list.filter(o=>o!==r&&o.body===b.id),role=guardRole(s,a,r,b);
+ if(joined.some(o=>guardRole(s,a,o,b)===role))return role+'名额已占';
+ if(r.perk&&(b.perk||joined.some(o=>o.perk)))return '强化冲突';
+ if(pactActive(s,a)&&!armyMarks(s,a,b).some(k=>armyMarks(s,a,r).includes(k)))return '混沌印记不符';
+ return ''
+}
+function joinedLabel(s,a,r){
+ const b=r.body?a.list.find(o=>o.id===r.body):r;
+ if(!b)return '';
+ const attached=a.list.filter(o=>o.body===b.id);
+ const officer=attached.find(o=>guardRole(s,a,o,b)==='领袖')||attached[0];
+ return officer?'合编队名　'+byUnit(s,officer).name:''
+}
+const guardNotice=v=>v.char&&!v.role?'护卫　当前无领袖或辅助能力，不能附编护卫。':'';
 const pactMarks={'CHAOS UNDIVIDED':'混沌统合',KHORNE:'恐虐',TZEENTCH:'奸奇',NURGLE:'纳垢',SLAANESH:'色孽'};
 // Field URLs accept only numeric data. Keep these indices stable across versions.
 const markCodes=['','CHAOS UNDIVIDED','KHORNE','TZEENTCH','NURGLE','SLAANESH'];
@@ -1806,6 +1914,7 @@ function armyMarks(s,a,r){
 }
 function perkIssue(v,t,marks=[]){
  if(!t)return '';
+ if(v.ally&&t.en!=='Beacon Angelis')return '死亡守望盟军只能携带「死亡守望支援」的强化';
  const keys=new Set([...marks,...(v.ref?.keywords||[]),...(v.ref?.core||[]).map(k=>k.toUpperCase()),v.en.toUpperCase()]);
  for(const k of ['CAPTAIN','ANCIENT','CHAPLAIN','LIEUTENANT','LIBRARIAN','TECHMARINE'])if(v.en.toUpperCase().includes(k))keys.add(k);
  if(v.char)keys.add('CHARACTER');
@@ -1958,7 +2067,7 @@ const rosterRules=a=>rosterLimit(a)===2000
  ?{name:'突击',dp:3,perks:4,copies:3}
  :{name:'入侵',dp:2,perks:2,copies:2};
 const isBattleline=(v,a)=>v.line||a?.faction===4&&v.en.toUpperCase()==='OUTRIDER SQUAD'&&a.det.some(k=>expansion.get(4).det[k]?.name==='黑暗追击队')||typeof detachmentRules!=='undefined'&&detachmentRules.line(v,a);
-function copyLimit(v,a){return v.epic?1:(isBattleline(v,a)||v.transport?2:1)*rosterRules(a).copies}
+function copyLimit(v,a){return v.epic||v.ally?1:(isBattleline(v,a)||v.transport?2:1)*rosterRules(a).copies}
 const bonuses=s=>books[s].det.flatMap((d,i)=>d.perks.map(([name,pts],j)=>({...d.descriptions?.[j],key:i+'-'+j,name,pts,det:i,upgrade:d.descriptions?.[j]?.upgrade??name.includes('升级')})));
 // Derived rather than stored so old rosters and a change of detachment are priced consistently.
 function binding(s,a,u){
@@ -2053,6 +2162,13 @@ function auditRoster(s,a){
  const total=list.reduce((n,r)=>n+price(s,a,r).total,0),count=list.reduce((n,r)=>n+r.n,0);
  const dp=a.det.reduce((n,i)=>n+f.det[i].dp,0),powers=new Map(),joined=new Set(),keys=new Set(),unique=new Set();
  if(a.faction&&f.code!==a.faction)errors.add('军表阵营与席位不符');
+ const allies=list.filter(r=>byUnit(s,r).ally);
+ if(allies.length){
+  if(!watchActive(f,a))errors.add('请先移除死亡守望盟军，或保留「死亡守望支援」分遣队');
+  const officers=allies.filter(r=>byUnit(s,r).char);
+  if(officers.length>1||allies.length-officers.length>1)errors.add('死亡守望支援最多允许 1 支杀戮小队和 1 名死亡守望角色');
+  if(allies.some(r=>r.id===a.chief))errors.add('死亡守望盟军不能担任统帅')
+ }
  if(a.faction){
   const required=list.filter(r=>byUnit(s,r).ref?.mustWarlord);
   if(required.length&&!required.some(r=>r.id===a.chief))errors.add('须由最高统帅担任统帅');
@@ -2083,12 +2199,12 @@ function auditRoster(s,a){
   }
   if(r.mark&&(!marks.includes(r.mark)||r.mark==='KHORNE'&&u.ref?.keywords?.includes('PSYKER')))flag(u.name+' 的混沌印记不符合条件');
   if(r.titan&&!titanOfficer(s,a,u))flag(u.name+' 需要钢铁重锤才能指定为角色');
-  if(u.role==='辅助'&&!r.body)flag(u.name+' 必须选择护卫');
+  if(officerProfile(s,a,u).role==='辅助'&&!r.body)flag(u.name+' 必须选择护卫');
   if(r.body){
    const b=list.find(v=>v.id===r.body);
    if(!b||!guardNames(u,trait).includes(byUnit(s,b).name)||b.body||b===r)flag(u.name+' 的护卫不合条件');
    if(b&&pactActive(s,a)&&!armyMarks(s,a,b).some(m=>marks.includes(m)))flag(u.name+' 和护卫须有相同的混沌印记');
-   const role=b&&trait?.body?.includes(byUnit(s,b).name)?trait.role:u.role;
+   const role=b?guardRole(s,a,r,b):u.role;
    const k=r.body+'-'+role;
    if(joined.has(k))flag('同一护卫不能重复加入'+role);joined.add(k)
   }
@@ -2113,7 +2229,7 @@ function auditRoster(s,a){
    if(!t||!a.det.includes(t.det)){flag(u.name+' 的强化来源已移除');continue}
    if(perkIssue(u,t,marks))flag(u.name+' · '+t.name+'：'+perkIssue(u,t,marks));
    else if(!autoPerk(t))cautions.add(t.name+' 的特殊效果需手动裁定');
-   if(u.epic||u.ref?.noEnhancements||!t.upgrade&&!canCommand(s,a,u))flag(u.name+' 不满足强化条件');
+   if(u.epic||u.ref?.noEnhancements||!t.upgrade&&!u.char&&!canCommand(s,a,u))flag(u.name+' 不满足强化条件');
    if(keys.has(r.body||r.id))flag('联合单位只能携带一项强化');keys.add(r.body||r.id);
    const n=countPerk(powers,t);
    if(n>perkCopies(t))flag(t.name+' 数量超限 · 最多 '+perkCopies(t)+' 份')
@@ -2143,7 +2259,7 @@ function readRoster(input){
    // 0 follows the normal equipment-aware selection. Positive numbers refer to
    // an in-role pose. Negative values refer to locally imported portrait IDs.
    if(v.faces!==undefined){
-    const frameChapter=a.faction?books[s].chapter:a.chapter;
+    const frameChapter=u.allyChapter||(a.faction?books[s].chapter:a.chapter);
     if(!Array.isArray(v.faces)||v.faces.length!==v.n||v.faces.some(n=>!Number.isSafeInteger(n)||n< -999999999999||n>=1000&&(!frameChapter||Math.floor(n/1000)!==frameChapter||!(n%1000)||typeof chapterCounts!=='undefined'&&n%1000>chapterCounts[frameChapter])))reject();
     if(v.faces.some(Boolean))record.faces=v.faces.slice()
    }
@@ -2159,7 +2275,10 @@ function readRoster(input){
     if(v.trygonLeader!==true||s!==1||u.en!=='Trygon')reject();
     record.trygonLeader=true
    }
-   if(v.fit!==undefined){
+   if(v.fit!==undefined&&assaultSlots(u)){
+    if(!assaultKit(u,v.fit))reject();
+    if(v.fit!=='00')record.fit=v.fit
+   }else if(v.fit!==undefined){
     const sheet=u.profile?.layouts[v.n];
     if(!sheet||!sheet.slots.flat().some(pool=>pool.length>1))reject();
     const rows=decodeKit(sheet.slots,v.fit);
@@ -2253,7 +2372,7 @@ function openField(raw){
   const armies=readRoster({version,armies:parsed.map(([det,chief,entries,limit=1000,chapter,faction])=>({limit,det,chief,chapter:chapter||undefined,faction,list:entries.map(([id,u,n,gear,body,perk,fit,leader,trygon,faces,mark,titan])=>({id,u,n,gear,body,perk,note:'',faces:faces||undefined,...(mark?{mark:markCodes[mark]}:{}),...(titan?{titan:true}:{}),...(fit?{fit}:{}),...(leader?{clawLead:true}:{}),...(trygon?{trygonLeader:true}:{})}))}))});
   if(packField(armies)!==raw||fieldLimits(armies).length)return null;
   const teams=armies.map((a,s)=>a.list.map((r,i)=>{
-   const upgrade=extra(s,r,a),marks=armyMarks(s,a,r),v=daemonProfile(byUnit(s,r),marks[0],upgrade,warpLords(s,a)),asCharacter=canCommand(s,a,v)&&(v.char||r.titan||!!upgrade||r.id===a.chief||!!r.trygonLeader);
+   const upgrade=extra(s,r,a),marks=armyMarks(s,a,r),v=daemonProfile(officerProfile(s,a,byUnit(s,r)),marks[0],upgrade,warpLords(s,a)),asCharacter=v.char||canCommand(s,a,v)&&(v.char||r.titan||!!upgrade||r.id===a.chief||!!r.trygonLeader);
    return {s,i,r,v,marks,asCharacter,chief:r.id===a.chief,cost:price(s,a,r).total,upgrade,auto:autoPerk(upgrade),windowLabel:perkWindow(upgrade),rows:kitRows(v,r),indices:v.profile?null:refKitIndices(v,r),shield:pairedShield(v)&&shieldLead(r)}
   }));
   return {armies,teams,books:books.slice(),limit:armies[0].limit,detachments:armies.map((a,s)=>[a.det.map(i=>books[s].det[i].name).join('、')||'未选分遣队',auditRoster(s,a).dp])}
@@ -2312,7 +2431,7 @@ function readDrafts(){
 }
 function formationInfo(s,a){
  const audit=auditRoster(s,a),reason=fieldProblems(s,a,audit);
- return {...audit,reason,eligible:!reason.length,chief:books[s].units[a.list.find(r=>r.id===a.chief)?.u]?.name||'未指定统帅'}
+ return {...audit,reason,eligible:!reason.length,chief:unitAt(books[s],a.list.find(r=>r.id===a.chief)?.u)?.name||'未指定统帅'}
 }
 const formationType=v=>v.info.eligible?'可出战':v.info.errors.length?'待调整':'手动推演';
 function formationOptions(s,working,limit=1000){
@@ -2431,6 +2550,16 @@ const expansion=(()=>{
   sets.set(f.code,{...f,units,det,key:chapter?'chapter-'+chapter:f.slug,marine:!!chapter&&chapter!==12})
  }
  const list=[...sets.values()],get=n=>sets.get(n)||originals[n];
+ // Persist by explicit English card identity, independent of catalogue sorting.
+ const watch=list.find(f=>f.slug==='deathwatch');
+ if(watch){
+  const allies=['Deathwatch Terminator Squad','Deathwatch Veterans','Decimus Kill Team','Fortis Kill Team','Indomitor Kill Team','Spectrus Kill Team','Talonstrike Kill Team','Watch Captain Artemis','Watch Master'].map(en=>{
+   const v=watch.units.find(u=>u.group===watch.slug&&u.en===en);
+   if(!v||!(v.char||v.ref.keywords.includes('KILL TEAM')))throw Error('死亡守望盟军数据卡不符 '+en);
+   return {...v,ally:true,allyBook:watch.code,allyChapter:watch.chapter,ref:{...v.ref,noWarlord:true}}
+  });
+  for(const f of [originals[0],...list])if(f.det.some(d=>d.name==='死亡守望支援'))f.allies=allies
+ }
  // Keep navigation groups separate from book identifiers and battle seats.
  const groups=[
   {name:'星际战士与独立战团',codes:[0,...list.filter(f=>f.chapter).map(f=>f.code)]},
@@ -2474,6 +2603,7 @@ const expansion=(()=>{
   return v.artInfo?.titles?.[i]||(v.artInfo?.leader?(i?'队员 '+i:v.artInfo.leader):'队员 '+(i+1))
  }
  function portrait(v,r,i,code){
+  if(v.ally)code=v.allyBook;
   const f=get(code),art=v.pictures||[],choice=r.faces?.[i]||0;
   const resolve=p=>typeof p==='number'?data.pool[p]:tokenSkins.url(p);
   if(choice>=1000&&Math.floor(choice/1000)===f.chapter){
@@ -2574,7 +2704,8 @@ const expansion=(()=>{
   out.det=out.det.map(det);
   if(out.det.includes(-1))return null;
   for(const r of out.list){
-   r.u=f.units.findIndex(v=>v.nativeIndex===r.u);if(r.u<0)return null;
+   if(!(unitAt(originals[0],r.u)?.ally&&unitAt(f,r.u)?.ally))r.u=f.units.findIndex(v=>v.nativeIndex===r.u);
+   if(r.u<0)return null;
    if(r.perk){
     const [source,index]=r.perk.split('-').map(Number),to=det(source);
     const perk=originals[0].det[source]?.perks[index]?.[0],id=f.det[to]?.perks.findIndex(([name])=>name===perk);
@@ -3494,7 +3625,7 @@ function vpOptions(u){
  case 'Death Trap':
   for(const i of vpAreas())if(vpInside(u,i)&&!d.traps.includes(i)&&(near.some(n=>vpInArea(i)===n)||vpBeyond(s,i)))add(i,vpAreaLabel(i));break;
  case 'Surveil the Foe':
-  for(const v of other(u))if(!used(v.id)&&live(u).some(m=>fireSight(u,m,v).free<=18+EPS2))add(v.id,v.tag+' '+v.name);break;
+  for(const v of other(u))if(!used(v.id)&&live(u).some(m=>fireSight(u,m,v).free<=18+EPS2))add(v.id,v.tag+' '+squadName(v));break;
  case 'Vanguard Operation':
   if(!acts.length)for(const i of vpAreas())if(vpInside(u,i)&&!vpAreaIs(i,(_,j)=>battleLayout.areas[j].polygon.some(p=>vpBorder(s)(p)>.001)))add(i,vpAreaLabel(i));break;
  case 'Locate and Deny':case 'Extract Relic':
@@ -3635,7 +3766,7 @@ function vpPanel(){
   return body+'<h2>射击前 · 任务行动</h2>'+small(!canShoot?'当前没有可射击的队伍。请在这里执行任务，跳过后将直接结束射击阶段。':'每支队伍限一次，执行后通常不能射击或冲锋。可先让其他队伍开火，最后一队射击前仍可执行任务。')+
    (eventCardNotes[k][1]?hint(eventCardNotes[k][1]):'')+(typeof eventSecondary==='undefined'?'':eventSecondary.panelHTML())+'<div class="vpChoices">'+vpPickHTML(opts)+'</div><div class="bottom">'+vpButton('continue',canShoot?'进入射击 →':'跳过剩余任务，结束射击 →',canShoot?'继续选择可射击的部队。':'结束射击阶段，本回合不能再执行这些任务。',true)+'</div>'
  }
- if(G.vpWait==='condemn')return body+hint('指定 1 至 '+t.max+' 支受罚敌军。任一回合内有受罚敌军离场，该回合得 5 分。')+'<div class="vpChoices">'+t.pool.map(i=>vpLocated('u'+i,'受罚',vpButton('judge-'+i,(d.judged.includes(i)?'✓ ':'')+get(i).tag+' '+get(i).name,'再次点击取消指定',d.judged.includes(i)))).join('')+'</div>'+(d.judged.length?vpButton('continue','确认受罚单位','有效期至下个己方回合开始',true):'');
+ if(G.vpWait==='condemn')return body+hint('指定 1 至 '+t.max+' 支受罚敌军。任一回合内有受罚敌军离场，该回合得 5 分。')+'<div class="vpChoices">'+t.pool.map(i=>vpLocated('u'+i,'受罚',vpButton('judge-'+i,(d.judged.includes(i)?'✓ ':'')+get(i).tag+' '+squadName(get(i)),'再次点击取消指定',d.judged.includes(i)))).join('')+'</div>'+(d.judged.length?vpButton('continue','确认受罚单位','有效期至下个己方回合开始',true):'');
  return body+hint(eventCardNotes[k][1])+'<div class="vpChoices">'+vpBlessOptions().map(({id,n})=>vpLocated('s'+n,'圣化',vpButton('bless-'+id+'-'+n,get(id).tag+' 圣化 '+letters[n],'圣化后消耗该队的圣化资格'),id)).join('')+'</div>'+vpButton('continue','结束圣化','保留未用资格，进入结算',true)
 }
 function vpBattleInfo(u){
@@ -3949,6 +4080,20 @@ const eventSecondary=(()=>{
   const booked=a.points[0]+a.points[1];
   return Math.max(0,Math.min(15-booked,45-total-booked,isFixed(s)?20-a.used[i]:15))
  }
+ // Earlier saves only have lines such as "净化 +2（上限前 4）".
+ // Recover the credited amount without modifying a save merely by viewing it.
+ function earned(s){
+  const a=team(s);
+  if(a.round!==G.round)return {};
+  if(a.earned)return a.earned;
+  const totals={};
+  for(const line of a.log||[]){
+   if(typeof line!=='string')continue;
+   const k=Object.keys(cards).find(key=>line.startsWith(name(key)+' +'));
+   if(k)totals[k]=(totals[k]||0)+(parseInt(line.slice(name(k).length+2),10)||0)
+  }
+  return totals
+ }
  function settle(s,rows,choices){
   const a=team(s),drop=[];
   for(const [index,row] of rows.entries()){
@@ -3958,6 +4103,8 @@ const eventSecondary=(()=>{
    if(choice!=='score'||!value)continue;
    const i=isFixed(s)?a.hand.indexOf(k):0;
    const points=Math.min(value,allowance(s,i));
+   a.earned??=earned(s);
+   a.earned[k]=(a.earned[k]||0)+points;
    a.points[i]+=points;a.used[i]+=points;
    const log=name(k)+' +'+points+(points<value?'（上限前 '+value+'）':'');
    a.log.push(log);noteP(sideName(s)+' 次要任务 · '+log);
@@ -3965,13 +4112,13 @@ const eventSecondary=(()=>{
   }
   if(drop.length){
    for(const k of drop)remove(s,k);
-   const cp=eventBonusCP(s);
+   const cp=!extraTaken(s)&&eventBonusCP(s);
    noteP(sideName(s)+' 弃置 '+drop.map(name).join('、')+(cp?'，获得 1 CP':'，本轮额外 CP 已达上限'))
   }
  }
  const distanceTo=(u,z)=>Math.min(...live(u).map(m=>siteDistance(u,pos(u,m),z)));
  const beaconCandidates=s=>rosterOf(s).filter(u=>!u.attached&&hp(u)&&(active(u)||u.aboard!=null&&active(get(u.aboard))));
- const label=u=>u.tag+' '+u.name;
+ const label=u=>u.tag+' '+squadName(u);
  const unitInfo=u=>[String(u.id),label(u)+(u.aboard!=null?'（搭乘）':'')];
  const option=(title,values,best)=>({title,values,best:String(best)});
  const nearGuard=(s,z)=>units(s).sort((a,b)=>distanceTo(a,z)-distanceTo(b,z))[0]?.id??-1;
@@ -4072,9 +4219,21 @@ const eventSecondary=(()=>{
   }
   return false
  }
- function choose(choices){
+ function choose(choices,card){
   if(!pending()||!Array.isArray(choices))return false;
   const h=state(),q=h.queue[0],fields=prompt(q);
+  // A click commits only the displayed card. Replace the prompt so the next
+  // card opens after the outgoing animation, including after a save/reload.
+  if(card!==undefined){
+   if(q.type!=='settle'||!q.settled||choices.length!==1)return false;
+   const i=q.rows.findIndex(row=>row.k===card);
+   if(i<0||!fields[i].values.some(v=>v[0]===choices[0]))return false;
+   if(q.rows.length>1){
+    settle(q.s,[q.rows[i]],choices);
+    h.queue[0]={...q,rows:q.rows.filter((_,j)=>j!==i)};
+    return true
+   }
+  }
   if(choices.length!==fields.length||fields.some((f,i)=>!f.values.some(v=>v[0]===choices[i])))return false;
   h.queue.shift();answer(q,choices);
   if(!process())eventResume(h.stage);
@@ -4090,7 +4249,7 @@ const eventSecondary=(()=>{
   const a=team(s);
   if(type==='start'){
    for(const t of h.teams)if(t.round!==G.round){
-    t.points=[0,0];t.log=[];t.round=G.round
+    t.points=[0,0];t.earned={};t.log=[];t.round=G.round
    }
    h.turn={start:G.forces.filter(u=>!u.offBoard&&!u.attached&&hp(u)).map(snapshot),clean:[],destroyed:[]};
    if(held(s,'trust'))h.queue.push(task('trust',s));
@@ -4133,7 +4292,7 @@ const eventSecondary=(()=>{
   if(!pending())return '';
   const q=state().queue[0],reason=q.type==='exchange'?' · '+prompt(q)[0].title:'';
   return '<div class="rule"><b>'+sideName(chooser(q))+' · '+headings[q.type]+'</b>'+
-   small('确认后继续对局'+reason)+'<button type="button" class="primary" data-secondary-resume>返回任务卡</button></div>'
+   small(q.type==='settle'?'逐张保留或弃用，选完后继续对局。':'确认后继续对局'+reason)+'<button type="button" class="primary" data-secondary-resume>返回任务卡</button></div>'
  }
  function panelHTML(){
   if(!currentBattleMap()||G.phase==='ready')return '';
@@ -4153,6 +4312,15 @@ const eventSecondary=(()=>{
  const slotName=s=>G.player===2&&typeof commanderLabel==='function'?commanderLabel(s):sideName(s);
  const extraTaken=s=>G.vpData?.extra?.[s]===G.round;
  const shortReason=s=>extraTaken(s)?'本轮额外 CP 已达上限，弃用不再获得 CP。':'回合末弃用一张或多张合计 +1 CP，每轮限一次。';
+ function scoredCards(s,review=false){
+  if(isFixed(s))return '';
+  const totals=earned(s);
+  const list=Object.keys(cards).filter(k=>Object.hasOwn(totals,k)&&!held(s,k));
+  return list.length?'<div class="scBooked"><span>本轮已计分</span>'+list.map(k=>{
+   const text=name(k)+' <b>+'+totals[k]+' VP</b>';
+   return review?'<button type="button" data-secondary-review="'+k+'" aria-haspopup="dialog">'+text+'</button>':'<span>'+text+'</span>'
+  }).join('')+'</div>':''
+ }
  function railHTML(){
   const s=railSide(),a=team(s),map=currentBattleMap(),key=map.missions[s],primary=map.name.split(' · ')[0].split(' 对 ')[s]||key;
   const fixed=isFixed(s),points=round(s),count=a.hand.length;
@@ -4169,25 +4337,28 @@ const eventSecondary=(()=>{
      '<small>'+c.timing+'</small><strong>'+c.award+'</strong>'+
      (planned(s,k)?'<em>回合末待弃用</em>':fixed?'<em>累计 '+a.used[i]+' / 20 VP</em>':'')+'</button>'
    }).join('')||'<div class="scNone">'+(a.deck.length?'当前无手牌':'任务已结清')+'</div>')+
-   ((!fixed&&a.deck.length)?'<small class="scDeck">牌库剩余 '+a.deck.length+' 张</small>':'')
+   scoredCards(s,true)+((!fixed&&a.deck.length)?'<small class="scDeck">牌库剩余 '+a.deck.length+' 张</small>':'')
  }
  function projection(q,s,k,hand){
   const fixed=isFixed(s),c=cardText(k,fixed),desc=detail(s,k).slice(3),serial=String(Object.keys(cards).indexOf(k)+1).padStart(2,'0');
   const mark=typeof missionDoor!=='undefined'&&missionDoor.rosterMark?missionDoor.rosterMark(s,31):'';
-  const tabs=hand.length<=1?'':'<div class="scTabs" role="group" aria-label="选择任务卡">'+hand.map(key=>
+  const closing=q?.type==='settle';
+  const tabs=closing||hand.length<=1?'':'<div class="scTabs" role="group" aria-label="选择任务卡">'+hand.map(key=>
    '<button type="button" data-secondary-tab="'+key+'" aria-pressed="'+(k===key)+'">'+name(key)+(planned(s,key)?' · 待弃':'')+'</button>').join('')+'</div>';
-  const heading=!q?'次要任务':q.type==='lure'?sideName(chooser(q))+'指定诱饵':headings[q.type];
+  const heading=!q?(!held(s,k)?'本轮已计分':'次要任务'):q.type==='lure'?sideName(chooser(q))+'指定诱饵':headings[q.type];
   // An opponent may choose the lure. Keep the crest, colour and name tied to the actual card owner.
   return '<section class="scProjection" data-task-card="'+k+'"'+(q?' data-secondary-prompt':'')+'>'+
-   '<div class="scHead">'+mark+'<div><small>第 '+G.round+' 轮 · '+slotName(s)+'</small><h2 id="missionHeading">'+heading+'</h2></div>'+
+   '<div class="scHead">'+mark+'<div><small>第 '+G.round+' 轮 · '+slotName(s)+'</small><h2 id="missionHeading">'+heading+(closing&&hand.length>1?'<span class="scRemain">待选 '+hand.length+' 张</span>':'')+'</h2></div>'+
    '<button type="button" data-secondary-map title="暂时收起卡片（Esc）">查看战场</button></div>'+tabs+
    '<div class="scFrame"><div class="scSpine"><span>'+(fixed?'固定':'战术')+'</span><h3>'+c.title+'</h3><small>'+serial+'</small></div>'+
    '<div class="scText"><div class="scWhen"><b>时机</b><p>'+c.timing+'</p></div><div><b>完成条件</b><p>'+c.condition+'</p></div>'+
    (desc?'<p class="scDetail">'+(k==='lure'?'指定目标　':k==='beacon'?'信标单位　':'')+desc+'</p>':'')+
-   '<div class="scVP"><strong>'+c.award+'</strong></div></div></div>'+
+   '<div class="scVP"><strong>'+c.award+'</strong></div>'+
+   (closing||!q?'<div class="scEarned"><span>本轮已得</span><strong>'+(earned(s)[k]??0)+' VP</strong></div>':'')+'</div></div>'+
    '<div class="scControls">'+controls(q,s,k)+'</div></section>'
  }
  const answerButton=(val,text,css='')=>'<button type="button" class="'+css+'" data-secondary-pick="'+val+'">'+text+'</button>';
+ const keepOrDrop=()=>'<div class="scPair">'+answerButton('keep','保留','scPrimary')+answerButton('drop','弃用')+'</div>';
  function planButtons(s,k){
   const drop=planned(s,k);
   return '<div class="scPair" role="group" aria-label="回合末处理">'+
@@ -4210,16 +4381,13 @@ const eventSecondary=(()=>{
    const swap=t==='exchange'?'<div class="scException"><span>'+fields[0].title+'<br>不占指挥换牌次数</span>'+
     answerButton('swap',fields[0].values.at(-1)[1]+' · 免费')+'</div>':'';
    return '<p>回合末先计分，再确认弃用。可从任务栏撤销。</p>'+
-    '<p class="scCost">'+shortReason(s)+'</p><div class="scPair">'+answerButton('keep','保留','scPrimary')+answerButton('drop','弃用')+'</div>'+swap
+    '<p class="scCost">'+shortReason(s)+'</p>'+keepOrDrop()+swap
   }
   if(t==='command')return '<p>每局一次，花 1 CP 另抽一张。换牌不获弃牌奖励。</p>'+
    '<p class="scCost">当前 '+G.cp[s]+' CP　·　牌库 '+a.deck.length+' 张</p><div class="scPair">'+answerButton('keep','全部保留','scPrimary')+
    answerButton(k,'换此牌 · 1 CP')+'</div>';
-  if(t==='settle'){
-   const n=q.rows.filter(v=>planned(s,v.k)).length;
-   return '<p>已完成的牌已计分。弃用后不补抽。</p><p class="scCost">'+shortReason(s)+'</p>'+
-    planButtons(s,k)+answerButton('settle',n?'确认弃用 '+n+' 张':'确认全部保留','scPrimary')
-  }
+  if(t==='settle')return scoredCards(s)+'<p>'+(planned(s,k)?'此前已预选弃用。':'')+'弃用后不补抽。</p>'+
+   '<p class="scCost">'+shortReason(s)+'</p>'+keepOrDrop();
   return fields.map(f=>select(f,'data-secondary-field')).join('')+'<button type="button" class="scPrimary" data-secondary-answer>确认并继续</button>'
  }
  // Save the answer immediately, then allow the next prompt to take the stage
@@ -4267,7 +4435,8 @@ const eventSecondary=(()=>{
  }
  function openCard(q,request){
   const dialog=cardUI(),s=q?q.s:railSide(),t=q?.type;
-  const hand=t==='settle'?q.rows.map(r=>r.k):!q||t==='command'?team(s).hand:[q.k||t];
+  const review=!q&&request&&!held(s,request)&&Object.hasOwn(earned(s),request);
+  const hand=review?[request]:t==='settle'?q.rows.map(r=>r.k):!q||t==='command'?team(s).hand:[q.k||t];
   const k=hand.includes(request)?request:hand[0];
   if(!cards[k])return;
   inspect={k,s,q};
@@ -4295,7 +4464,7 @@ const eventSecondary=(()=>{
  // Reopening a card from the rail must reach its live prompt, just like the resume button.
  function openHeld(k){
   const q=state().queue[0];
-  if(q&&railSide()===q.s&&(['command','settle'].includes(q.type)||k===(q.k||q.type))){
+  if(q&&railSide()===q.s&&(q.type==='command'||q.type==='settle'&&q.rows.some(r=>r.k===k)||k===(q.k||q.type))){
    folded=false;openCard(q,k)
   }else openCard(null,k)
  }
@@ -4320,7 +4489,7 @@ const eventSecondary=(()=>{
    if(dialog.open)dialog.close()
   }
   if(q&&!folded&&!dialog.open)openCard(q);
-  if(!visible||!q&&inspect&&!team(inspect.s).hand.includes(inspect.k)){
+  if(!visible||!q&&inspect&&!held(inspect.s,inspect.k)&&!Object.hasOwn(earned(inspect.s),inspect.k)){
    if(dialog.open)dialog.close();
    inspect=null
   }
@@ -4342,6 +4511,9 @@ const eventSecondary=(()=>{
    if(b.hasAttribute('data-secondary-resume')&&pending()){
     folded=false;openCard(state().queue[0]);return
    }
+   if(b.hasAttribute('data-secondary-review')){
+    openCard(null,b.dataset.secondaryReview);return
+   }
    if(b.hasAttribute('data-secondary-look')){
     openHeld(b.dataset.secondaryLook);return
    }
@@ -4351,21 +4523,18 @@ const eventSecondary=(()=>{
    if(q&&q!==state().queue[0])return;
    if(b.hasAttribute('data-secondary-tab'))return openHeld(b.dataset.secondaryTab);
    if(b.hasAttribute('data-secondary-plan')||b.hasAttribute('data-secondary-keep')){
-    if(q?q.type!=='settle'||isFixed(s)||!humanSide(s):!canPlan(s,k))return;
+    if(q||!canPlan(s,k))return;
     const drop=b.hasAttribute('data-secondary-plan');
     if(drop!==planned(s,k)){markForEnd(s,k,drop);storeGame();renderCards()}
-    if(q)openCard(q,k);else dismiss(drop,toBoard);
+    dismiss(drop,toBoard);
     return
    }
    if(!q||e.detail>1)return;
    let selections;
    if(b.hasAttribute('data-secondary-answer'))selections=Array.from(cardUI().querySelectorAll('[data-secondary-field]'),f=>f.value);
-   else if(b.hasAttribute('data-secondary-pick')){
-    const choice=b.dataset.secondaryPick;
-    selections=choice==='settle'?q.rows.map(r=>planned(s,r.k)?'drop':'keep'):[choice]
-   }
-   if(selections&&choose(selections)){
-    if(['drawn','exchange'].includes(q.type)){
+   else if(b.hasAttribute('data-secondary-pick'))selections=[b.dataset.secondaryPick];
+   if(selections&&choose(selections,q.type==='settle'?k:undefined)){
+    if(['drawn','exchange','settle'].includes(q.type)){
      storeGame();dismiss(selections[0]!=='keep',commit)
     }else commit()
    }
@@ -4395,6 +4564,18 @@ const lessonSize=training?(location.hash==='#pair'?2:5):0;
 const rosterOf=side=>G.forces.filter(u=>u.side===side&&!u.offBoard).sort((a,b)=>a.slot-b.slot);
 function tyrActive(){return typeof tyrBridge!=='undefined'&&!!fieldArmy&&!fieldArmy.armies?.[1]?.faction}
 const unitKind=u=>u.lesson?0:u.spawnKind?116+u.spawnKind:deployment[u.id][0];
+// Team labels are derived from surviving models, never written to the saved
+// datasheet name. A Leader takes precedence over a Support in either list order.
+function squadName(u){
+ if(u.guard==null)return u.name;
+ const officers=(u.guards||[u.guard]).filter(id=>u.models.some(m=>m.hp>0&&
+  (m.originId==null?m.hero&&id===u.guard:m.originId===id)));
+ const leader=officers.find(id=>{
+  const slot=typeof fieldSlots!=='undefined'&&fieldSlots[id];
+  return (slot?.upgrade?.body?.includes(u.name)?slot.upgrade.role:slot?.v?.role)==='领袖'
+ });
+ return officers.length?get(leader??officers[0])?.name||u.name:u.name
+}
 const largeMap=!training&&(typeof location==='object'?new URLSearchParams(location.search==='?play=1'&&location.hash.startsWith('#play:')?location.hash.slice(6):location.search).get('size')!=='compact':typeof process==='object'&&process.env.W11_FULL==='1');
 // Layout data is injected once by the offline launcher. No query value is treated as geometry.
 const selectedLayoutId=largeMap&&typeof location==='object'?new URLSearchParams(location.search==='?play=1'&&location.hash.startsWith('#play:')?location.hash.slice(6):location.search).get('map'):null;
@@ -4566,7 +4747,7 @@ function setVow(u,n){
  const i=n-sites.length;
  if(i>=0&&!vowEnemies(u).some(v=>v.id===i))return false;
  u.vow=i<0?{site:n}:{foe:i};
- noteP(u.tag+' 唯一使命 · '+(i<0?'守卫 '+letters[n]+' 点':'猎杀 '+get(i).tag+' '+get(i).name));
+ noteP(u.tag+' 唯一使命 · '+(i<0?'守卫 '+letters[n]+' 点':'猎杀 '+get(i).tag+' '+squadName(get(i))));
  return true
 }
 function openingOrders(){
@@ -4611,7 +4792,7 @@ const chapterDet=(()=>{
   '陶钢哨兵':'按阵营包第 9 页，地形内重掷命中和致伤骰 1。警戒与无视线曲射仍禁止重掷命中。莱山德或加拉顿所在队始终视为驻防。',
   '铸造之父的探寻者':'毁灭者条令额外一次，12″ 内射击力量 +1。编入伏尔甘·赫斯坦后，焚狱者小队突进或后撤后仍可执行行动，行动不妨碍射击。',
   '美杜莎之怒':'每次射击或近战可重掷一颗命中、致伤或伤害骰。卡诺克·瓦尔或钢铁圣父费洛斯所在队 6″ 内可各重掷一颗。',
-  '影标之爪':'敌方射击阶段相距超过 12″ 时获得隐匿，侦察小队和 PHOBOS 被侦测距离 −3″。敌方近战阶段末，可花 1 CP 让一支未接战步兵转入战略预备队。艾索·沙恩在场时每轮可减免一次。',
+  '影标之爪':'敌方射击时，相距超过 12″ 获得隐匿，侦察小队和 PHOBOS 被侦测距离 −3″。每个敌方近战阶段末可用一次「遁入黑暗」，花 1 CP 将一支未接战的星际战士步兵转入战略预备队。艾索·沙恩在场时全军每轮一次减 1 CP。战中撤回的队伍不受第 3 轮末移除限制，第 2 轮起可在己方移动阶段重新入场。',
   '矛尖特遣队':'突击或战术条令合计额外一次，骑乘和速攻艇突进 +1。近战阶段末，苏博登可汗所在队若本阶段有战斗资格，未接战时可正常移动，接战时可后撤。',
   '天使继承者':'含有存活角色的单位重掷命中骰和致伤骰 1。警戒与无视线曲射仍禁止重掷命中。',
   '血色矛头':'圣血守卫始终额外启用战术条令，后撤后仍可射击和冲锋。',
@@ -4779,7 +4960,7 @@ const chapterDet=(()=>{
    const ds=list.map(range),best=Math.min(...ds);
    return list.filter((v,i)=>ds[i]<=best+EPS2)
   };
-  const opts=nearest(other(u),v=>unitGap(u,v)).map(v=>({label:v.tag+' '+v.name,plan:assaultPlan(u,[v],'surge',d)}));
+  const opts=nearest(other(u),v=>unitGap(u,v)).map(v=>({label:v.tag+' '+squadName(v),plan:assaultPlan(u,[v],'surge',d)}));
   if(objective){
    for(const z of nearest(sites,z=>Math.min(...live(u).map(m=>siteDistance(u,pos(u,m),z)))))
     opts.push({label:'据点 '+letters[sites.indexOf(z)],plan:assaultPlan(u,[],'surge',d,z)})
@@ -4994,10 +5175,12 @@ const chapterDet=(()=>{
    if(!melee&&hasDoctrine(u,2))add('头狼之歌','重掷命中 1');
    if(hasDoctrine(u,3)&&unitGap(u,v)<=9+EPS2)add('头狼之歌','连击 1')
   }
-  if(active(u.side,'deathwatch','黑矛特遣队')&&has(u,'KILL TEAM')){
-   if(hasDoctrine(u,1)&&unitGap(u,v)<=9+EPS2)add('黑矛特遣队','精准');
-   if(hasDoctrine(u,2))add('黑矛特遣队','连击 1');
-   if(hasDoctrine(u,3))add('黑矛特遣队','致命一击')
+  const watch=active(u.side,'deathwatch','黑矛特遣队')?'黑矛特遣队':
+   book(u.side)&&fieldArmy.armies?.[u.side]?.det?.some(i=>book(u.side).det[i]?.name==='死亡守望支援')?'死亡守望支援':'';
+  if(watch&&has(u,'KILL TEAM')){
+   if(hasDoctrine(u,1)&&unitGap(u,v)<=9+EPS2)add(watch,'精准');
+   if(hasDoctrine(u,2))add(watch,'连击 1');
+   if(hasDoctrine(u,3))add(watch,'致命一击')
   }
   if(gk(u,'兄弟会打击部队')&&u.chapterLanding===clockKey())ones('兄弟会打击部队');
   if(!melee&&sprintShoot(u)&&!G.watch)add('圣裁先锋','突击');
@@ -5092,7 +5275,7 @@ const chapterDet=(()=>{
     if(pick){
      if(!canWithdraw(u)||!spend(u,'遁入黑暗'))return false;
      if(currentBattleMap())vpLeaves(u);
-     u.reserve=true;u.relocated=true;forgetSight();noteP(u.tag+' 遁入黑暗 · 转入战略预备队')
+     u.reserve=true;u.relocated=true;forgetSight();noteP(u.tag+' '+squadName(u)+' 遁入黑暗 · 转入战略预备队')
     }
     (G.ravenOffered??={})[side]=clockKey();popPrompt();closeFight();return true
    }
@@ -5135,11 +5318,11 @@ const chapterDet=(()=>{
   if(p.rule==='无限之门'||p.rule==='先见特遣队'){
    const gate=G.gates[u.side];
    if(p.rule==='无限之门')desc='敌方近战阶段末，可将未接战且所有模型都有无限之门的单位转入战略预备队。下个己方移动阶段即可入场，包括第一轮。已选 '+gate.used+' / '+gate.max+' 队。';
-   actions=p.ids.map(id=>btn('option-'+id+'-1',get(id).tag+' '+get(id).name+' · 转入预备队','accent')).join('');
+   actions=p.ids.map(id=>btn('option-'+id+'-1',get(id).tag+' '+squadName(get(id))+' · 转入预备队','accent')).join('');
    skip='结束选择'
   }
   if(p.rule==='洗罪之火'){
-   actions=p.enemies.map(id=>pick(id,'压制 '+get(id).tag+' '+get(id).name)).join('');skip=''
+   actions=p.enemies.map(id=>pick(id,'压制 '+get(id).tag+' '+squadName(get(id)))).join('');skip=''
   }
   if(p.rule==='神皇之拳'||p.rule==='次元拦截'){
    if(p.plans){
@@ -5152,10 +5335,15 @@ const chapterDet=(()=>{
   }
   if(p.rule==='誓言远征军')actions=vows.slice(1).map((label,i)=>pick(i+1,label)).join('');
   if(p.rule==='矛尖特遣队')actions=pick(1,(tied(u)?'后撤':'正常移动')+' · 最多 '+allowance(u)+'″');
-  if(p.rule==='影标之爪')actions=p.ids.map(id=>{
-   const t=get(id);
-   return btn('option-'+id+'-1',t.tag+' '+t.name+' · 遁入黑暗 '+fee(t,'遁入黑暗')+' CP','accent')
-  }).join('');
+  if(p.rule==='影标之爪'){
+   const first=u.side===(G.first||0),next=Math.max(2,G.round+Number(first));
+   desc=next>battleRounds?'本阶段可撤回一队，但本战已无己方移动阶段。撤回后将无法再入场。':
+    '本阶段最多撤回一队。最早第 '+next+' 轮，在己方移动阶段点「预备队」中的队名，拖动预览并确认入场。战中撤回不受第 3 轮末移除限制。';
+   actions=p.ids.map(id=>{
+    const t=get(id);
+    return btn('option-'+id+'-1',t.tag+' '+squadName(t)+' · 遁入黑暗 '+fee(t,'遁入黑暗')+' CP'+(next>battleRounds?'':deepStrike(t)?' · 可深入打击':' · 场边 6″ 内'),'accent')
+   }).join('')
+  }
   if(p.rule==='头狼之歌'){actions=pick(1,'洛根发出战嚎 · 本战一次');skip='保留至下回合'}
   if(p.rule==='内环特遣队')actions=sites.map((z,i)=>pick(i,'指定 '+letters[i]+' · '+battleSiteName(i))).join('');
   if(p.rule==='忏悔者机甲'){
@@ -5185,7 +5373,7 @@ const detachmentRules=(()=>{
  add('突击兄弟会','Assault Brethren','突击条令额外一次。');
  add('奥特拉玛之刃','Blade of Ultramar','编入卡尔加后，突击、毁灭者和战术条令每战各可额外使用一次。');
  add('陶钢哨兵','Ceramite Sentinels','按公开阵营包第 9 页，地形内重掷命中和致伤骰 1。禁命中重掷仍适用。莱山德或加拉顿所在队始终视为驻防。','社区资料仅列重掷致伤骰 1，当前对局按公开阵营包结算。',sentinels);
- add('死亡守望支援','Deathwatch Support','','杀戮小队依条令获得加成，当前目录无对应盟军。');
+ add('死亡守望支援','Deathwatch Support','应用后可在单位目录选取最多 1 支死亡守望杀戮小队和 1 名死亡守望角色。盟军不能担任统帅，只能携带本分遣队的强化。杀戮小队在毁灭者条令下获得连击 1，战术条令下获得致命一击，突击条令下攻击 9″ 内敌人获得精准。天使信标也需杀戮小队才能生效。','');
  add('毁灭兄弟会','Devastator Brethren','毁灭者条令额外一次。');
  add('铸造之父的探寻者','Forgefather’s Seekers','毁灭者条令额外一次，12″ 内射击力量 +1。编入伏尔甘·赫斯坦后，焚狱者小队突进或后撤后仍可执行行动，行动不妨碍射击。');
  add('铁拳特遣队','Gauntlet Task Force','己方射击阶段运输载具射击后可指定一支命中的敌队，本回合下车的单位攻击该目标获得连击 1。');
@@ -5195,9 +5383,9 @@ const detachmentRules=(()=>{
  add('铁卫勇士','Ironclad Champions','无畏机甲重掷命中骰 1，受禁重掷限制。');
  add('钢铁风暴矛头','Ironstorm Spearhead','非步行载具每次射击可各重掷一颗命中骰与一颗致伤骰。');
  add('美杜莎之怒','Medusa’s Wrath','每次射击或近战可重掷一颗命中、致伤或伤害骰。指定钢铁之手角色 6″ 内三种可各重掷一颗。');
- add('恐惧暗影部队','Phobos Shadow Force','侦察小队与 PHOBOS 射击后可保留隐藏或移动 D6″，后者本回合禁止冲锋。');
+ add('恐惧暗影部队','Phobos Shadow Force','福波斯（PHOBOS）单位与侦察小队每次射完立即二选一。让本次射击不影响隐藏资格，或未接战时正常移动最多 D6″。选择移动后，本回合不能冲锋。');
  add('恐惧震慑部队','Phobos Shock Force','移动阶段结束时隐藏的 PHOBOS 单位本回合重掷致伤骰 1。');
- add('影标之爪','Shadowmark Talon','敌方射击阶段相距超过 12″ 时获得隐匿，侦察小队与 PHOBOS 被侦测距离 −3″。敌方近战阶段末可花 1 CP 让一支未接战步兵转入战略预备队。艾索·沙恩在场时每轮可减免一次。');
+ add('影标之爪','Shadowmark Talon','敌方射击时，相距超过 12″ 获得隐匿，侦察小队和 PHOBOS 被侦测距离 −3″。每个敌方近战阶段末可用一次「遁入黑暗」，花 1 CP 将一支未接战的星际战士步兵转入战略预备队。艾索·沙恩在场时全军每轮一次减 1 CP。战中撤回的队伍不受第 3 轮末移除限制，第 2 轮起可在己方移动阶段重新入场。');
  add('矛尖特遣队','Spearpoint Task Force','突击或战术条令合计额外一次，骑乘和速攻艇突进 +1。近战阶段末，苏博登可汗所在队若本阶段有战斗资格，未接战时可正常移动，接战时可后撤。');
  add('风暴骑枪特遣队','Stormlance Task Force','骑乘单位与速攻艇移动属性 +2″。');
  add('战术兄弟会','Tactical Brethren','战术条令额外一次。');
@@ -5216,7 +5404,8 @@ const detachmentRules=(()=>{
  add('战斗生物总攻','Warrior Bioform Onslaught','泰伦武士获得战线，泰伦武士及两型武士首领获得 5+ 特保。','',pack+4);
  function explain(name){
   const row=entries.get(name);if(!row)return '';
-  return '<small class="detachmentNote"><b>'+row.status+' · 独特规则</b>　'+row.auto+(row.manual?'　'+row.manual:'')+
+  const describe=typeof ruleTextWithTips==='function'?ruleTextWithTips:s=>s;
+  return '<small class="detachmentNote"><b>'+row.status+' · 独特规则</b>　'+describe(row.auto)+(row.manual?'　'+describe(row.manual):'')+
    '　<a target="_blank" rel="noopener" href="'+row.source+'">'+row.en+' ↗</a></small>'
  }
  // Defer all references to the game until the roster and battlefield exist.
@@ -6786,7 +6975,7 @@ function preparePool(){
  paragonAI(a,p,hits,p.hit,rr,'命中');
  const {count,lethal,extra}=resolvePoolHits(p,hits);
  Object.assign(a,{step:'hit',hits,need:p.need,lethal,extra,count,rr,rrW:[],bypass:0,results:[],saves:[],wounds:[],queue:[]});
- noteP(get(a.actor).tag+' → '+v.tag+' '+v.name+'　'+p.name+'　'+p.sources.join('、')+'　'+(p.hit?'命中 '+hits.join(' ')+' / '+p.hit+'+':'自动命中')+'　合计 '+count+' 次'+(extra?'　连击 +'+extra:'')+(lethal?'　自动致伤 '+lethal:'')+(rr.length?'　命中重掷 '+rr.length:'')+(p.effects.length?'　'+p.effects.join('、'):''));
+ noteP(get(a.actor).tag+' → '+v.tag+' '+squadName(v)+'　'+p.name+'　'+p.sources.join('、')+'　'+(p.hit?'命中 '+hits.join(' ')+' / '+p.hit+'+':'自动命中')+'　合计 '+count+' 次'+(extra?'　连击 +'+extra:'')+(lethal?'　自动致伤 '+lethal:'')+(rr.length?'　命中重掷 '+rr.length:'')+(p.effects.length?'　'+p.effects.join('、'):''));
  G.roll=hits.length?{title:'命中',ds:hits,side:get(a.actor).side}:null
 }
 function allocationChoices(v,p){
@@ -7112,13 +7301,13 @@ function startScouts(){
  while(ids.length){
   const id=ids[0],u=get(id),reason=scoutBlock(u);
   G.scouts=ids.slice(1);
-  if(reason){noteP(u.tag+' '+u.name+' · '+reason+'，不能斥候移动');ids.shift();continue}
+  if(reason){noteP(u.tag+' '+squadName(u)+' · '+reason+'，不能斥候移动');ids.shift();continue}
   G.phase='move';G.done=[];G.side=u.side;
   if(u.reserve){
    choosePrompt('landing',u.side,[id],{scout:true,pick:id,point:landingSuggestion(u,true)});return
   }
   G.scouting=ids;chooseUnit(id);
-  noteP(u.tag+' '+u.name+' 斥候移动 · 全队须距敌超过 8″');return
+  noteP(u.tag+' '+squadName(u)+' 斥候移动 · 全队须距敌超过 8″');return
  }
  openingOrders()
 }
@@ -7283,7 +7472,7 @@ function nextPhase(){
 function finishTurn(msChecked=false){
   honourPhaseEnd();
   if(finishIfEliminated())return;
-  if(!msChecked&&G.side===1&&!G.msReturned&&ms('pause','return')){G.msReturned=true;return}
+  if(!msChecked&&!G.msReturned&&ms('pause','return')){G.msReturned=true;return}
   if(tyrActive()&&tyrBridge.turnEnd())return;
   if(!tyrActive()&&hasHarpy&&G.side===0&&canSeeUnit(get(14))&&G.bombed!==clockKey()){
    const targets=bombOptions();G.bombed=clockKey();
@@ -7446,7 +7635,7 @@ function beginSideBody(side){
 function march(pt){
  const u=who(),deployment=G.phase==='deploy',error=movementError(u,pt,allowance(u),deployment);
  if(error)return error;
- noteP(u.tag+' '+u.name+(deployment?' 部署完成':' 移动 '+moveCost(u,center(u),pt).toFixed(1)+'″'));
+ noteP(u.tag+' '+squadName(u)+(deployment?' 部署完成':' 移动 '+moveCost(u,center(u),pt).toFixed(1)+'″'));
  u.travel=deployment?0:moveCost(u,center(u),pt);u.moved=u.travel>EPS2||u.sprint;u.fellBack=u.moved&&tied(u);
  const rolled=beforeRetreat(u,{pt});if(rolled!=='wait')finishMarch(u,pt,deployment,rolled);
  return ''
@@ -7991,6 +8180,7 @@ function finishCharge(accept=true,resumed=null){
   if(unitKind(u)===1){
    const v=get(c.hammer??c.targets[0]),rolls=Volley.roll(touching(u,v).length,die);
    const n=rolls.filter(x=>x>=4).length;
+   emitCue('weapon',u,'smash');
    noteP('愤怒之锤 '+rolls.join('、')+' → '+n+' 致命伤');mortalLoss(v,n,'愤怒之锤')
   }
  }else noteP(u.tag+(c.allowed.length?' 不进行冲锋移动':' 冲锋距离不足'));
@@ -8242,7 +8432,7 @@ function recordObserver(u,reserve){
  }
  const r=G.redeploy;
  r.used.push(u.id);
- noteP(get(r.source).perkName+' · '+u.tag+' '+u.name+(reserve?' 转入战略预备队':' 重新部署完成')+' · '+r.used.length+' / 3');
+ noteP(get(r.source).perkName+' · '+u.tag+' '+squadName(u)+(reserve?' 转入战略预备队':' 重新部署完成')+' · '+r.used.length+' / 3');
  return true
 }
 function observerAI(){
@@ -8599,7 +8789,7 @@ function triangulationTargets(u){
 function spotEnemy(u,v){
  u.auspexTurn=clockKey();v.spottedTurn=clockKey();
  forgetSight();emitCue('spot',v,{only:live(v)[0].i});
- noteP(u.tag+' 三角占卜神龛 · '+v.tag+' '+v.name+' 已发现，本射击阶段侦测范围 +3″')
+ noteP(u.tag+' 三角占卜神龛 · '+v.tag+' '+squadName(v)+' 已发现，本射击阶段侦测范围 +3″')
 }
 function shootingMarkers(){
  if(fieldArmy&&G.phase==='shoot'&&!G.watch&&G.side===0){
@@ -8705,6 +8895,7 @@ function useChallenge(u,i){
 }
 function grenade(u,v){
  if(!canGrenade(u,v)||!spend(u,'炸药'))return;
+ emitCue('weapon',u,'shell');
  const ds=Volley.roll(6,die);G.roll={title:'炸药 · 4+',ds,side:u.side};mortalLoss(v,ds.filter(x=>x>=4).length,'炸药 '+ds.join(' '));
  if(!hp(v)){const opts=fireOptions(u);if(opts.length)G.target=opts[0].v.id;else complete()}
 }
@@ -8808,6 +8999,7 @@ function resolvePrompt(id=-1,parameter=0){
   if(u){
    if(!p.enemies.includes(parameter)||!spend(u,'粉碎冲击'))return false;
    const ds=Volley.roll(u.t,die);G.roll={title:'粉碎冲击',ds,side:u.side};noteP('冲击骰 '+ds.join(' '));
+   emitCue('weapon',u,'smash');
    mortalLoss(get(parameter),Math.min(6,ds.filter(n=>n>=5).length),'粉碎冲击');
    mortalLoss(u,Math.min(6,ds.filter(n=>n===1).length),'撞击反伤')
   }
@@ -8978,6 +9170,7 @@ function bombOptions(){
  const u=get(14);return other(u).filter(v=>!v.lone&&fireSight(u,u.models[0],v).free<=24+EPS2)
 }
 function rainSpores(v){
+ emitCue('weapon',get(14),'spore');
  const ds=Volley.roll(6,die);noteP('天妖投放孢子 '+ds.join(' '));mortalLoss(v,ds.filter(x=>x>=3).length,'孢子雷囊')
 }
 const cargo=t=>t.transport||tyrActive()&&(tyrBridge.pod(t)||tyrBridge.beast(t))?G.forces.filter(u=>u.aboard===t.id&&hp(u)):[];
@@ -9412,7 +9605,15 @@ const marineRules=(()=>{
  const bears=(u,i)=>!!u&&u.side===0&&live(u).some(m=>index(m)===i);
  const side=()=>units(0),enemies=()=>units(1);
  const det=name=>typeof detachmentRules!=='undefined'&&detachmentRules.active(0,name);
- const shadowTeam=u=>det('恐惧暗影部队')&&(u.keywords?.includes('PHOBOS')||u.en==='Scout Squad');
+ const shadowTeam=u=>typeof detachmentRules!=='undefined'&&detachmentRules.active(u.side,'恐惧暗影部队')&&(unitHasKey(u,'PHOBOS')||unitHasKey(u,'SCOUT SQUAD')||u.en==='Scout Squad');
+ const phobosCaptain=u=>live(u).some(m=>marineIndex(fieldSlots[m.originId])===14);
+ function phobosShot(out,u,a){
+  if(shadowTeam(u)&&!a.shadowChoice){
+   out.push(menu('暗影大师 · 保留隐藏资格',u));
+   if(!tied(u))out.push(menu('暗影大师 · 射击后移动 D6″',u))
+  }
+  if(!G.watch&&G.side===u.side&&G.phase==='shoot'&&!tied(u)&&phobosCaptain(u)&&!now(u,'flex',G.round))out.push(menu('灵活战术 · 射击后移动',u))
+ }
  const visible=(u,v)=>live(u).some(m=>live(v).some(b=>viewPair(u,m,v,b).clear));
  const near=(u,v,d)=>unitGap(u,v)<=d+EPS2;
  const allied=(u,n)=>u.side===0&&marineCard(u)===n;
@@ -9636,13 +9837,9 @@ const marineRules=(()=>{
    if(bears(u,62)&&!a.msHail)out.push(menu('冰雹打击',u,v));
    if(bears(u,64)&&warEngine(v)&&!a.msBreak)out.push(menu('击碎防线',u,v))
   }
-  if(ranged&&shadowTeam(u)&&!a.shadowChoice){
-   out.push(menu('暗影大师 · 保留隐藏资格',u));
-   if(!tied(u))out.push(menu('暗影大师 · 射击后移动 D6″',u))
-  }
+  if(ranged)phobosShot(out,u,a);
   if(ranged&&!tied(u)){
    if(!G.watch&&hasPerk(u,'转移阵地')&&!turnFlag(u,'redeploy')&&!actionLocked(u))out.push(menu('转移阵地',u));
-   if(bears(u,14)&&!now(u,'flex',G.round))out.push(menu('灵活战术 · 射击后移动',u));
    if(!G.watch&&bears(u,47)&&!turnFlag(u,'sweep'))out.push(menu('扫荡航行',u))
   }
  }
@@ -9659,6 +9856,11 @@ const marineRules=(()=>{
  }
  function phaseOptions(w){
   const out=[],u=get(w.id);
+  if(w.decisionSide===1){
+   if(w.name==='shot'&&G.pending&&canSeeUnit(u))phobosShot(out,u,G.pending);
+   if(w.name==='return')for(const t of units(1))if(phobosCaptain(t)&&tied(t)&&!now(t,'flex',G.round))out.push(menu('灵活战术 · 后撤',t));
+   return out
+  }
   if(['turn','move','shoot','assault','melee'].includes(w.name))rallyOptions(out);
   switch(w.name){
    case 'divide':{
@@ -9694,6 +9896,23 @@ const marineRules=(()=>{
   return out
  }
  function pause(name,extra={}){
+  // Another chapter can occupy the second engine side in a Marine mirror match.
+  if(!G.msWait&&fieldArmy.books?.[1]?.marine){
+   if(name==='shot'&&!extra.secondChecked&&G.pending?.mode==='shoot'){
+    const t=get(G.pending.actor);
+    if(t?.side===1&&canSeeUnit(t)){
+     const w={name,id:t.id,decisionSide:1};
+     if(humanSide(1)&&phaseOptions(w).length){G.msWait=w;return true}
+     if(!humanSide(1)&&shadowTeam(t)){t.lastShot=G.pending.previousShot;forgetSight()}
+    }
+   }
+   if(name==='return'&&G.side===0){
+    const w={name,decisionSide:1};
+    if(!humanSide(1)||!phaseOptions(w).length)return false;
+    G.msWait=w;return true
+   }
+  }
+  if(name==='return'&&G.side===0)return false;
   if(name==='shot'&&!humanSide(0)&&G.pending?.mode==='shoot'){
    const a=G.pending,t=get(a.actor);
    if(!t.side&&shadowTeam(t)){t.lastShot=a.previousShot;forgetSight()}
@@ -9719,7 +9938,9 @@ const marineRules=(()=>{
    case 'advance':case 'embark':break;
    case 'response':startAttack(w.shots,w.mode,w.actor,true,true);break;
    case 'charge':case 'moved':complete();break;
-   case 'shot':if(!tyrActive()||!G.pending||!tyrBridge.afterAttack(G.pending,get(G.pending.actor)))complete();break;
+   case 'shot':
+    if(w.decisionSide===1&&pause('shot',{secondChecked:true}))break;
+    if(!tyrActive()||!G.pending||!tyrBridge.afterAttack(G.pending,get(G.pending.actor)))complete();break;
    case 'return':finishTurn(true);break;
    case 'shoot':shootStart(true);break;
    case 'assault':advance();break;
@@ -9749,7 +9970,7 @@ const marineRules=(()=>{
   return stationaryChoices()
  }
  function ui(){
-  if(!humanSide(0))return '';
+  if(!humanSide(G.msWait?.decisionSide??0))return '';
   if(G.phase==='move'&&G.draft&&who())captureRoute(who(),true);
   if(G.msWait&&G.msShift&&!G.msShift.heal&&!G.msShift.pod)return shiftPanel();
   const opts=choices(),w=G.msWait;
@@ -9771,7 +9992,7 @@ const marineRules=(()=>{
    if(G.msShift?.pod){closeFormation();return true}
    resume();return true
   }
-  if(action!=='ms'||!humanSide(0))return false;
+  if(action!=='ms'||!humanSide(G.msWait?.decisionSide??0))return false;
   const o=choices()[k];if(!o)return false;
   const u=get(o.u),v=get(o.v),a=G.pending,n=o.name;
   if(G.msHeal)return healAction(o);
@@ -9830,6 +10051,7 @@ const marineRules=(()=>{
    case '占卜者鸟卜仪':mark(u,'scan');mark(v,'scanned');break;
    case '全频扰频器':mark(u,'jam',turn());mark(v,'jammed');break;
    case '干扰雷':{
+    emitCue('weapon',u,'arc');
     mark(u,'mine',true);const r=die();show(u,n,'投骰 '+r);
     if(r>=2)mortalLoss(v,d3()+(v.keywords?.includes('VEHICLE')?d3():0),n);break
    }
@@ -9846,6 +10068,7 @@ const marineRules=(()=>{
    case '抛物线跃迁':mark(u,'jump',turn());if(currentBattleMap())vpLeaves(u);u.reserve=true;u.relocated=true;break;
    case '愤怒之锤':{
     mark(u,'hammer',turn());const ds=Volley.roll(touching(u,v).length,die);
+    emitCue('weapon',u,'smash');
     show(u,n,ds.join('、'));mortalLoss(v,Volley.pass(ds,4),n);break
    }
    default:if(!/^(目标占卜网络|机械战大师|达摩克利斯级链接) · /.test(n)&&!boardAction(o,u,v))return false
@@ -9999,7 +10222,7 @@ const marineRules=(()=>{
  }
  function shiftPanel(){
   const s=G.msShift,u=get(s.id),empty=!s.route?.length;
-  return '<section class="shiftPlan"><strong>'+u.tag+' '+u.name+'</strong><h2>'+(s.name||'反应移动')+'</h2>'+
+  return '<section class="shiftPlan"><strong>'+u.tag+' '+squadName(u)+'</strong><h2>'+(s.name||'反应移动')+'</h2>'+
    '<div class="shiftMeter">剩余 <b>'+s.limit.toFixed(2)+'″</b>　/　'+(s.limit+s.used).toFixed(2)+'″</div>'+
    '<p>'+(empty?'直接拖动金框内的棋子，松手预览落点。':s.limit>EPS2?'可继续拖动，分段绕过障碍。':'移动额度已用完，请确认或撤销。')+'</p>'+
    btn('msDone','确认移动','accent',empty)+duo(btn('msUndo','撤销上一段','',empty),btn('msStay','留在原地'))+'</section>'
@@ -10218,6 +10441,7 @@ const marineRules=(()=>{
    case '突降下车':case '迅速下车':return disembark(u,v,false,true);
    case '下车':return disembark(u,v);
    case '雷鹰集束炸弹':{
+    emitCue('weapon',u,'shell');
     mark(u,'bombed',turn());const ds=Volley.roll(6,die);show(u,o.name,ds.join(' '));mortalLoss(v,Volley.pass(ds,3),o.name);break
    }
    case '战斗小队 · 按现有编号平分':return split(G.forces,u);
@@ -10692,6 +10916,7 @@ const tyrBridge=(()=>{
   const t=get(j.id),m=t.models[j.i],r=roll('漂浮死亡',t),large=key(t,'MUCOLID SPORES');
   const n=r<2?0:large?r===6?die():d3():r===6?d3():1;
   m.hp=0;forgetSight();noteP(m.code+' 自毁 · '+label(v)+' 受到 '+n+' 点致命伤');
+  emitCue('weapon',t,'spore');
   if(n)mortalLoss(v,n,'漂浮死亡');
   resolveDestroyed(t)
  }
@@ -10958,6 +11183,7 @@ const tyrBridge=(()=>{
   if(G.tyrMiasma===clockKey())return;G.tyrMiasma=clockKey();
   for(const u of units(1))if(mech(u,'剧毒瘴气'))for(const v of other(u)){
    if(!hp(v)||!at(u,v,6))continue;
+   emitCue('weapon',u,'acid');
    const r=roll('剧毒瘴气',v,u);
    if(r>=2)mortalLoss(v,r===6?die():r>=4?d3():1,'剧毒瘴气')
   }
@@ -10983,6 +11209,7 @@ const tyrBridge=(()=>{
   const q=[];
   for(const t of combatants(u)){
    if(has(t,'鱼叉倒钩')&&!was(t,'tyrHarpoon')){
+    emitCue('weapon',t,'whip');
     t.tyrHarpoon=clockKey();if(roll('鱼叉倒钩',t)>=2)mortalLoss(u,die(),'鱼叉倒钩')
    }
    if(has(t,'攫取触须')&&!key(u,'TITANIC'))q.push(job(t,'攫取触须',{enemy:u.id}))
@@ -11874,7 +12101,7 @@ const skinSamples=new WeakMap();
 function tokenSkin(u,m){
  if(fieldUI()&&typeof missionDoor!=='undefined'&&missionDoor.expansion){
    const owner=fieldOrigin(u,m),t=fieldSlots[owner.id],code=fieldArmy.armies[owner.side].faction;
-   if(code&&t&&!skins[owner.tag]&&!skins[u.tag])return missionDoor.expansion.portrait(t.v,t.r,Number(m.code.split('-').at(-1))-1,code)
+   if(t&&(code||t.v.ally)&&!skins[owner.tag]&&!skins[u.tag])return missionDoor.expansion.portrait(t.v,t.r,Number(m.code.split('-').at(-1))-1,code)
   }
   const slot=skinSlot(u,m);
  if(skins[slot])return skins[slot];
@@ -12080,20 +12307,21 @@ function frameExchange(u,foes,anchor){
  view=middle.map((x,i)=>clampP(x,hi[i]-span[i]/(2*scale),lo[i]+span[i]/(2*scale)));
  updateView(scale)
 }
-// Frame the models that will actually be placed, including passengers and a
-// declared landing under interception. Do not follow the pointer during edits.
-function followPlacement(u,p){
- const s=G.msShift;
- const drop=s?.pod||s?.heal;
- const entry=p?.kind==='disrupt'?p.landing:['landing','rapid'].includes(p?.kind)&&p.pick===u.id?p:null;
- const kind=drop?(s.pod?'passenger':'heal'):p?.kind;
- const q=drop?null:entry?entry.point:kind==='unload'?center(get(u.aboard)):kind==='tyr'&&p.j?.kind&&p.j.mover==null?p.j.xy:null;
- if(!drop&&!q)return false;
- const key=[G.round,G.turnNumber,kind,u.id,entry?.pick,!!entry?.homer,entry?.route||0,s?.id].join('/');
- if(key===lastActivation||drag)return true;
- lastActivation=key;
- if(preferredZoom<=1)return true;
- const lo=[Wpx,Hpx],hi=[0,0];
+// A reserve's saved position is not its landing position. The declaration
+// stays the camera subject even when a defender is deciding on disruption.
+let arrivalShot=null;
+function landingPrompt(){
+ const p=G.prompt;
+ return p?.kind==='disrupt'?p.landing:['landing','rapid','homer'].includes(p?.kind)?p:null
+}
+function holdArrival(u){
+ if(canSeeUnit(u))arrivalShot={unit:u,until:0}
+}
+function releaseArrival(){
+ if(arrivalShot){clearTimeout(followTimer);arrivalShot=null}
+}
+function placementBounds(){
+ const lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];
  function include(v,points){
   const b=shape(v);
   for(const pt of points)if(pt)for(let i=0;i<2;i++){
@@ -12101,30 +12329,74 @@ function followPlacement(u,p){
    lo[i]=Math.min(lo[i],32*(pt[i]-pad));hi[i]=Math.max(hi[i],32*(pt[i]+pad))
   }
  }
+ function frame(){
+  const scale=Math.min(preferredZoom,Wpx/Math.max(1,hi[0]-lo[0]),Hpx/Math.max(1,hi[1]-lo[1]));
+  view=lo.map((x,i)=>(x+hi[i])/2);updateView(scale)
+ }
+ return {lo,hi,include,frame}
+}
+function followArrival(requested){
+ const entry=landingPrompt(),marker=entry?.kind==='homer';
+ // advance() may queue the next reserve synchronously. Keep watching this
+ // landing until the last model appears or the player acts on the next unit.
+ if(arrivalShot&&(get(arrivalShot.unit.id)!==arrivalShot.unit||G.msShift||G.phase==='end'))releaseArrival();
+ const shot=arrivalShot;
+ if(shot){
+  const now=performance.now();
+  if(!shot.until)shot.until=now+650;
+  const end=Math.max(shot.until,fxStage.arrivalEnd(shot.unit.id));
+  if(now>=end){releaseArrival();return followArrival(requested)}
+  clearTimeout(followTimer);
+  followTimer=setTimeout(followAction,Math.ceil(end-now))
+ }
+ if(!entry&&!shot)return false;
+ const u=shot?.unit||get(marker?entry.ids[0]:entry.pick);
+ const q=shot?center(u):entry.point;
+ // The list of available reinforcements has no position yet.
+ if(!u||!q||drag)return true;
+ const {lo,hi,include,frame}=placementBounds();
+ include(u,shot?live(u).map(m=>pos(u,m)):marker?[q]:live(u).map(m=>entryPoint(u,m,q,entry)));
+ if(!shot&&!marker&&!entry.scout&&G.prompt===entry&&tyrActive()&&tyrBridge.pod(u)){
+  for(const [id,pts] of tyrBridge.podPreview(u,q)||[])include(get(id),pts)
+ }
+ if(!Number.isFinite(lo[0]))return true;
+ // Disruption reuses the same formation but hands control to the defender.
+ // Reframe once on that handoff, even if the previous player panned away.
+ const key=['arrival',G.round,G.turnNumber,u.id,shot?'landed':G.prompt.kind,...lo,...hi].join('/');
+ if(requested==null&&key===lastActivation)return true;
+ lastActivation=key;
+ if(requested!=null)preferredZoom=clampP(requested,1,2.75);
+ frame();
+ if(requested!=null)drawP();
+ return true
+}
+// Frame other placements once. A manual pan is not a new activation.
+function followPlacement(u,p){
+ const s=G.msShift;
+ const drop=s?.pod||s?.heal;
+ const kind=drop?(s.pod?'passenger':'heal'):p?.kind;
+ const q=drop?null:kind==='unload'?center(get(u.aboard)):kind==='tyr'&&p.j?.kind&&p.j.mover==null?p.j.xy:null;
+ if(!drop&&!q)return false;
+ const key=[G.round,G.turnNumber,kind,u.id,s?.id].join('/');
+ if(key===lastActivation||drag)return true;
+ lastActivation=key;
+ if(preferredZoom<=1)return true;
+ const {include,frame}=placementBounds();
  const squad=v=>include(v,live(v).map(m=>pos(v,m)));
  if(s?.pod){
   const w=G.msWait,origin=ms('formOrigin',w);
   include(get(s.id),[origin,...w.form.filter(Boolean).map(([x,y])=>[x+origin[0],y+origin[1]])])
  }else if(s?.heal){
   const v=get(s.id);squad(v);include(v,[ms('reviveSpot',v,v.models[G.msHeal.member])])
- }else if(entry){
-  const v=get(entry.pick);
-  include(v,live(v).map(m=>entryPoint(v,m,q,entry)));
-  if(entry.homer&&hasHomer(v))include(v,[v.homer]);
-  if(kind==='disrupt')squad(u);
-  else if(!entry.scout&&tyrActive()&&tyrBridge.pod(v)){
-   for(const [id,pts] of tyrBridge.podPreview(v,q)||[])include(get(id),pts)
-  }
  }else if(kind==='unload'){
   squad(get(u.aboard));include(u,p.exitPts||p.plans[0].pts)
  }else include(u,[q]);
- const span=[Wpx,Hpx];
- const scale=Math.min(preferredZoom,...span.map((n,i)=>n/Math.max(1,hi[i]-lo[i])));
- view=lo.map((x,i)=>(x+hi[i])/2);updateView(scale);
+ frame();
  return true
 }
 function followAction(){
  clearTimeout(followTimer);
+ if(followArrival())return;
  if(G.vpWait||G.msWait?.name==='command'||['task','purpose'].includes(G.prompt?.kind)){
   const rows=Array.from(panel.querySelectorAll('[data-zone-row]')).filter(r=>!r.closest('details:not([open])'));
   const ids=[...new Set(rows.flatMap(({dataset:d})=>d.zoneActor==null?[d.zoneRow]:[d.zoneRow,'u'+d.zoneActor]))];
@@ -12214,8 +12486,8 @@ const hint=t=>`<div class="rule">${t}</div>`;
 const infoP=(u,idx,inside=false)=>{
  if(!u)return '';
  const m=u.models[idx]||live(u)[0]||u.models[0],owner=fieldOrigin(u,m);
- return `<div class="profile"><div class="spread"><h3 style="color:${tints[u.side]}">${u.tag}　${u.name}</h3>${inside?'':btn('detail-'+u.id,'资料 ↗','light small')}</div>
- ${small(owner.baseText+'　'+live(u).length+'/'+u.n+(u.reserve?' 预备　':u.aboard!=null?' 车内　':' 存活　')+m.code+' '+roleLabel(u,m)+(u.shaken?'　<span class="shockDetail" data-shock="'+u.id+'">! 战斗震慑 · 控制力 0</span>':'')+(u.sprint?'　突进':'')+(tied(u)?'　已接战':'')+(u.fellBack?'　已撤退':''))}
+ return `<div class="profile"><div class="spread"><h3 style="color:${tints[u.side]}">${u.tag}　${squadName(u)}</h3>${inside?'':btn('detail-'+u.id,'资料 ↗','light small')}</div>
+ ${small((squadName(u)!==u.name?'护卫　'+u.name+'　':'')+owner.baseText+'　'+live(u).length+'/'+u.n+(u.reserve?' 预备　':u.aboard!=null?' 车内　':' 存活　')+m.code+' '+roleLabel(u,m)+(u.shaken?'　<span class="shockDetail" data-shock="'+u.id+'">! 战斗震慑 · 控制力 0</span>':'')+(u.sprint?'　突进':'')+(tied(u)?'　已接战':'')+(u.fellBack?'　已撤退':''))}
  <div class="deck">${[['移动',u.aircraft?'—':allowance(u)+'″'],['韧性',u.t],['豁免',(fieldUI()?m.sv??owner.sv:u.sv)+'+'],['生命',m.hp+'/'+m.max],['领导力',u.ld+'+'],['控制',modelControl(u,m)]].map(([k,v])=>`<span data-stat="${k}"${k==='控制'&&u.shaken?' data-shock="'+u.id+'"':''}>${k}<b>${v}</b></span>`).join('')}</div>
  ${statusPanel(u)}${!inside&&G.plan&&G.phase==='move'&&who()===u&&tied(u)?'<details class="retreatArms"><summary>查看 '+m.code+' 的武器</summary>'+memberWeapons(u,m)+'</details>':memberWeapons(u,m)}${inside?'':'<div class="unitTerms">'+liveTerms(u)+'</div>'+(fieldUI()?fieldNotes(u,true):'')}</div>`
 };
@@ -12291,7 +12563,7 @@ function defenseUI(a,p,v){
 function batchPanel(){
  const a=G.pending,p=poolP(),v=get(p.target),atk=get(a.actor),s=a.step;
  const manual=s==='assign'&&humanSide(v.side);
- let main=comparison(atk,v)+title((a.mode==='shoot'?'射击':a.mode==='reply'?'回击':'近战')+'　'+(a.index+1)+' / '+a.pools.length+' 批',atk.tag+' → '+v.tag+' '+v.name);
+ let main=comparison(atk,v)+title((a.mode==='shoot'?'射击':a.mode==='reply'?'回击':'近战')+'　'+(a.index+1)+' / '+a.pools.length+' 批',atk.tag+' → '+v.tag+' '+squadName(v));
  main+='<div class="spread vfxBar">'+small(p.names.join('、')+'　'+p.att+' 次攻击　力量 '+p.power+'　穿甲 '+(p.ap?'−'+p.ap:0)+'　伤害 '+dText(p))+(fxStage.enabled?btn('replay','↻ 回放特效','light'):'')+'</div>';
  main+=impactPanel(p,a)+'<div>'+activeTerms(p)+' '+liveTerms(atk,[p])+'</div>'+small(p.effects.join(' · '))+(s==='attacks'?'':p.hit?rollRow('命中',a.hits,p.hit,atk.side,a.rr,p.quickShot?7:6):small('自动命中 '+a.count+' 次'))+rollRow('致伤',a.wounds,a.need,atk.side,a.rrW,p.crit||6) ;
  main+=small([a.rr.length?'命中重掷 '+a.rr.length:'',a.rrW.length?'致伤重掷 '+a.rrW.length:'',a.extra?'额外命中 '+a.extra:'',a.lethal?'自动致伤 '+a.lethal:'',a.bypass?'跳过豁免 '+a.bypass:''].filter(Boolean).join(' · '));
@@ -12334,7 +12606,7 @@ function orderLabel(){
   (G.melee.priority?'先攻单位':'近战单位')
 }
 function unitOrderRow(options){
- const items=options.map(u=>'<button type="button" data-act="orderUnit-'+u.id+'" aria-pressed="'+(u===who())+'" aria-label="'+unitBarLabel(u)+' '+u.name+'">'+u.tag+(u===who()?' ✓':'')+'</button>').join('');
+ const items=options.map(u=>'<button type="button" data-act="orderUnit-'+u.id+'" aria-pressed="'+(u===who())+'" aria-label="'+unitBarLabel(u)+' '+squadName(u)+'">'+u.tag+(u===who()?' ✓':'')+'</button>').join('');
  return '<div class="orderRow" role="group" aria-label="'+orderLabel()+'"><b>'+orderLabel()+'</b><div>'+items+'</div></div>'
 }
 function orderReason(u){
@@ -12365,7 +12637,7 @@ function renderPanel(available=null){
  if(battleLayout&&vpPending()){
   panel.classList.add('choiceRequired');panel.classList.remove('dueling');panel.innerHTML=vpPanel();panel.dataset.screen='vp';panel.scrollTop=0;return
  }
- if(G.msWait){panel.classList.add('choiceRequired');panel.classList.remove('dueling');panel.innerHTML='<div class="decision">'+armies[0]+' · 等待选择</div>'+ms('ui');return}
+ if(G.msWait){panel.classList.add('choiceRequired');panel.classList.remove('dueling');panel.innerHTML='<div class="decision">'+armies[G.msWait.decisionSide??0]+' · 等待选择</div>'+ms('ui');return}
  const ph=G.phase,u=who(),v=target(),viewer=get(G.inspect)??u;
  let body='',buttons='',preview=G.inspect!=null&&viewer!==u;
  if(G.muster&&ph==='deploy'){
@@ -12382,13 +12654,13 @@ function renderPanel(available=null){
   }
   body+='</div>'+(largeMap?'<div class="boardPick"><a href="'+rematchURL().replaceAll('&','&amp;')+'">重选部队</a><a href="army.html#library">我的部队</a><a href="army.html#editor">建军室</a></div>':`<div class="boardPick"><a class="${largeMap&&!combined&&!customArmy?'active':''}" href="?size=wide">战场 60×44″</a><a class="${largeMap?'':'active'}" href="?size=compact">短局 36×20″</a><a class="${combined&&!customArmy?'active':''}" href="?force=joint">空地 60×44″</a></div>`);
   if(fieldUI()){
-   for(const bearer of observerBearers())body+=hint(bearer.tag+' '+bearer.name+' · '+bearer.perkName+'　双方部署完成后'+(humanSide(bearer.side)?'可选择最多 3 支'+observerKind(bearer)+'重新部署或转入战略预备队。':'由电脑处理重部署。'));
+   for(const bearer of observerBearers())body+=hint(bearer.tag+' '+squadName(bearer)+' · '+bearer.perkName+'　双方部署完成后'+(humanSide(bearer.side)?'可选择最多 3 支'+observerKind(bearer)+'重新部署或转入战略预备队。':'由电脑处理重部署。'));
    const count=G.forces.filter(v=>!v.offBoard&&v.manualRules?.length).length;
    if(count)body+=small('<span class="gold">'+count+' 支部队有额外说明</span>　点「查看军表」核对。')
   }
   if(fieldUI()){
    const list=scoutCandidates().filter(v=>humanSide(v.side));
-   if(list.length)body+=hint('战前斥候　'+list.map(v=>v.tag+' '+v.name+' · '+(G.scouts?.includes(v.id)?v.reserve?'战前入场':scoutRange(v)+'″ 已启用':'未启用')).join('　')+'。可在左侧编队栏逐队勾选。')
+   if(list.length)body+=hint('战前斥候　'+list.map(v=>v.tag+' '+squadName(v)+' · '+(G.scouts?.includes(v.id)?v.reserve?'战前入场':scoutRange(v)+'″ 已启用':'未启用')).join('　')+'。可在左侧编队栏逐队勾选。')
   }
   if(largeMap)body+=small('本局采用全歼即胜。预备队和载具乘员计入存活，双方同时全灭则平局。');
   if(battleLayout)body+=vpSetup();
@@ -12428,7 +12700,7 @@ function renderPanel(available=null){
  }else{
   const n=(available||readyTeams()).length;
   body=gold(commanderLabel(G.side)+'　/　'+labelsP[ph]+'　剩 '+n+' 队　CP '+G.cp[G.side])+infoP(viewer,G.inspectModel);
-  if(preview)body+=btn('return','正在指挥 '+u.tag+' '+u.name+'　返回资料','light small');
+  if(preview)body+=btn('return','正在指挥 '+u.tag+' '+squadName(u)+'　返回资料','light small');
   if(ph==='move'){
    const controls=movePanel(u);
    body=advanceControl(u)+body+controls[0];buttons=controls[1]
@@ -12441,7 +12713,7 @@ function renderPanel(available=null){
   if(G.reaction)body=gold(G.reaction.shot?'拦截者小队　/　个人传送器':G.reaction.chapter?'矛尖特遣队　/　苏博登可汗':'潜伏恐怖　/　枪虫反应移动')+body;
   if(G.scouting){
    const list=readyScouts();
-   const choices=list.map(v=>btn('unit-'+v.id,v.tag+' '+v.name+' · '+scoutRange(v)+'″',v===u?'active compact':'compact',!!G.plan&&v!==u)).join('');
+   const choices=list.map(v=>btn('unit-'+v.id,v.tag+' '+squadName(v)+' · '+scoutRange(v)+'″',v===u?'active compact':'compact',!!G.plan&&v!==u)).join('');
    body=gold('战前斥候移动　/　终点须距敌超过 8″')+'<div class="stack" data-scout-orders>'+choices+'</div>'+body
   }
  }
@@ -12449,7 +12721,7 @@ function renderPanel(available=null){
   if(!G.pending&&u&&ph==='melee'&&strikeSide())body+=marineButtons(u);
   if(!G.pending&&ph==='melee'&&strikeSide()&&!G.melee.surge&&live(u).some(m=>m.hero))body=challengePanel(u)+body;
   buttons=rerollUI()+buttons;
-  if(tyrActive()&&ph==='move'&&G.side===1)for(const t of units(1).filter(tyrBridge.beast))if(cargo(t).length)body+=hint(t.tag+' '+t.name+' · '+tyrBridge.loadInfo(t)+'。点击乘员队号选择脱离方向。');
+  if(tyrActive()&&ph==='move'&&G.side===1)for(const t of units(1).filter(tyrBridge.beast))if(cargo(t).length)body+=hint(t.tag+' '+squadName(t)+' · '+tyrBridge.loadInfo(t)+'。点击乘员队号选择脱离方向。');
   if(combined&&(!fieldUI()||get(4)?.transport&&!get(4).offBoard)&&ph==='move'&&G.side===0&&cargo(get(4)).length)body+=hint('车内有 '+cargo(get(4)).map(v=>v.tag).join(' / ')+'。点击下方车内队号选择脱离方向。');
   if(!G.pending&&G.reform==null&&ph==='move'&&!G.reaction&&!G.scouting)body=reserveBanner()+body
  }
@@ -12541,7 +12813,7 @@ function render(){
  const bar=$('bar'),available=responder?[responder]:orderWindow()?readyTeams():null;
  if(fieldUI())bar.classList.add('armyBar');
  const crest=globalThis.W11BattleThemes?.[side]||battleChapter&&side===0?'<span class="chapterUnitMark">'+missionDoor.rosterMark(side,28)+'<small>'+armies[side]+'</small></span>':'';
- bar.innerHTML=crest+rosterView(side).filter(v=>!v.attached).map(v=>`<button title="${v.name}　${v.baseText}" data-act="unit-${v.id}" class="${picked===v.id?'picked ':''}${hp(v)?G.done.includes(v.id)?'used':'':'gone'}${available?(available.includes(v)?' availableUnit':' waitingUnit'):''}" style="--c:${tints[v.side]}"><span class="spread"><strong>${unitBarLabel(v)}</strong><small>${v.aboard!=null?'车内':v.reserve?'预备':v.attached?'附编':hp(v)?live(v).length+' / '+v.n:'离场'}</small></span><b>${v.name}</b><span class="meter"><i style="width:${100*hp(v)/capacity(v)}%"></i></span></button>`).join('');
+ bar.innerHTML=crest+rosterView(side).filter(v=>!v.attached).map(v=>`<button title="${squadName(v)}　${squadName(v)!==v.name?'护卫　'+v.name+'　':''}${v.baseText}" data-act="unit-${v.id}" class="${picked===v.id?'picked ':''}${hp(v)?G.done.includes(v.id)?'used':'':'gone'}${available?(available.includes(v)?' availableUnit':' waitingUnit'):''}" style="--c:${tints[v.side]}"><span class="spread"><strong>${unitBarLabel(v)}</strong><small>${v.aboard!=null?'车内':v.reserve?'预备':v.attached?'附编':hp(v)?live(v).length+' / '+v.n:'离场'}</small></span><b>${squadName(v)}</b><span class="meter"><i style="width:${100*hp(v)/capacity(v)}%"></i></span></button>`).join('');
  if(fieldUI())fitArmyBar(bar,side,picked);
  if(training)lessonGuide();
  $('latest').textContent=G.notes.at(-1).msg;
@@ -12573,7 +12845,7 @@ const priorityMap=(()=>{
    if(!points.length)return null;
    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
    const box=[Math.min(...xs)-b.x-.2,Math.min(...ys)-b.y-.2,Math.max(...xs)+b.x+.2,Math.max(...ys)+b.y+.2];
-   return {point:centerOf({box}),boxes:[box],name:u.tag,type:u.name}
+   return {point:centerOf({box}),boxes:[box],name:u.tag,type:squadName(u)}
   }
   if(id[0]==='s'){
    const point=sites[i];if(!point)return null;
@@ -12714,7 +12986,7 @@ function explainP(){
  popup('战锤40k　/　作战简报',`
 <p>金色词条表示当前生效，悬停或点按可读解释。将鼠标停在战斗选项上，或用 Tab 聚焦，可查看操作效果。灰色按钮会提示不可用的原因。</p>${currentBattleMap()?eventGuide():training?'<h3>中继站演练</h3><p>蓝方先手，双方各有一支仲裁者小队。两轮争夺中央 B 站，每轮控制得 2 分，教学不加入警戒射击。</p>':'<h3>任务　控制中继站</h3><p>默认'+armies[0]+'先手，双方各完成一个回合后结算一轮。站点范围内的模型贡献控制值。控制值较高的一方每站得 2 分，平手通常不计，已占领的站点由原方保留。从第 2 轮起，B 与 A 或 C 同时受控，额外得 1 分。战场五轮，短局三轮，轮末比较总分。</p>'}
 <div>${flagsInfo()}</div>
-${largeMap?'<h3>'+(battleLayout?'赛事布局':'断桥大图')+'　/　60 × 44 英寸</h3><p>五轮，确定先手后双方交替部署，左栏可调整预备队与战前斥候。'+(fieldUI()?rosterHelp:'备战时可在战斗编队调整附编。')+'滚轮缩放，拖动空地平移。按 M 测量。'+(battleLayout?'':'每回合射击阶段可选一支符合条件的部队在 A、B 或 C 执行上传。放弃该回合的射击和冲锋，回合末仍控制且未中断加 2 分。计分为断桥自设任务。')+'</p><p>'+(fieldUI()?'圣骸棺匣允许本队首轮入场。通常从':'')+'第 2 轮起在己方移动面板点预备队名称 → 点地图 → 确认入场。深打可进敌方部署区，全队须距敌超过 8″。普通预备队若到第 3 轮末还未抵达将被移除。预备队上限 '+manual.cap/2+' 点，运输工具计入其乘员。'+(fieldUI()?'点队名可查看预备状态，带「深入打击」标记的单位适用深打落点限制。':'空地预设的 S5 可搭载步兵，点击车内队号脱离。T8 天妖第二轮起可入场。')+'</p><p>按阶段显示可用计谋。警戒不能分火、重掷命中或产生暴击。连击与致命一击不会因警戒的自然 6 触发。指挥重掷冲锋须重掷两骰。已经重掷过的骰子不能再重掷。</p>':''}
+${largeMap?'<h3>'+(battleLayout?'赛事布局':'断桥大图')+'　/　60 × 44 英寸</h3><p>五轮，确定先手后双方交替部署，左栏可调整预备队与战前斥候。'+(fieldUI()?rosterHelp:'备战时可在战斗编队调整附编。')+'滚轮缩放，拖动空地平移。按 M 测量。'+(battleLayout?'':'每回合射击阶段可选一支符合条件的部队在 A、B 或 C 执行上传。放弃该回合的射击和冲锋，回合末仍控制且未中断加 2 分。计分为断桥自设任务。')+'</p><p>'+(fieldUI()?'圣骸棺匣允许本队首轮入场。通常从':'')+'第 2 轮起在己方移动面板点预备队名称 → 点地图 → 确认入场。深打可进敌方部署区，全队须距敌超过 8″。普通预备队若到第 3 轮末还未抵达将被移除。战中从场上撤回的队伍可在第 4、5 轮照常入场。常规入场须全队完全位于任一场边 6″ 内，第 3 轮起可进敌方部署区。预备队上限 '+manual.cap/2+' 点，运输工具计入其乘员。'+(fieldUI()?'点队名可查看预备状态，带「深入打击」标记的单位适用深打落点限制。':'空地预设的 S5 可搭载步兵，点击车内队号脱离。T8 天妖第二轮起可入场。')+'</p><p>按阶段显示可用计谋。警戒不能分火、重掷命中或产生暴击。连击与致命一击不会因警戒的自然 6 触发。指挥重掷冲锋须重掷两骰。已经重掷过的骰子不能再重掷。</p>':''}
 <h3>防守　/　特保与不怕痛</h3><p>系统按实际承伤者逐枚结算。自然 1 失败。其余豁免骰先检查特殊豁免（特保），未通过再用同一骰检查受穿甲影响的护甲。致命伤与跳过豁免的伤害不能用特保。拥有不觉疼痛（不怕痛）的模型将损失生命时，每点掷一枚 D6，达到门槛就忽略 1 点。可在结算面板展开「逐枚判定」或打开战报复查。电脑攻击涉及己方特保骰或不怕痛骰时，正常速度会等待确认。加速电脑可自动继续。</p>
 <h3>移动与指挥</h3><p>在己方移动阶段，选择未接战且可正常移动的单位，点「突进 ＋D6″」。已画路线时可在确认前改为突进，保留预览。突进通常不能冲锋或执行任务行动，只有突击武器可射击。突击条令允许突进后冲锋。近战选中角色所在单位出手时，可先读史诗挑战的效果，再选择发起挑战的模型，确认后扣 CP。</p><p>在部署和移动阶段，点“单兵移动”，再选编号或直接拖动棋子。在手动部署中选中侦察小队或基因窃取者，还可勾选战前斥候移动。可逐个修正，点“确认全队移动”才结束本队行动。整队与单兵可以混用，方向键微调 0.01″，按住 Shift 微调 0.5″。移动阶段每点一次空地或完成一次拖动，就增加一段。每个模型按各段长度之和消耗移动力。右键、Ctrl+Z 或「撤回上段」可撤回。转向不扣距离。转向时会分小角度检查车体或椭圆底座扫过的区域。队形和接战状态在结束时检查，步兵可穿墙，不能停在墙内。凶兽和载具常规移动或突进可以经过普通敌兵。部署只看最终位置。在「地形」中查看平台、视线、掩体和侦测规则。有飞行能力的单位可点「飞向空中」越过高墙和敌军，移动上限减少 2″，落点不能压墙或与其他模型重叠。普通移动确认前可随时切换并保留路线，突进和冲锋须在掷骰前决定。每个指挥阶段双方各得 1 CP${fieldUI()?'，额外 CP 取决于所选单位及其能力。':'，大图中，双方统帅存活时各在每轮开始额外获得 1 CP。'}可在对方移动结束后花 1 CP 进行警戒射击，${fieldUI()?'':'大图中虫巢暴君每轮首次对自己使用核心计谋减免 1 CP，'}选择单队对 24″ 内的单个可见目标开火，普通武器只在自然 6 命中。悬停「防御姿态」可查虫巢护卫例外。突进增加 D6″，大图允许指挥重掷，通常不能冲锋。自动移动遇到接战部队会暂停。点「后撤 · 预览落点」查看建议路线，也可直接拖动或逐人绕行。确认前不掷骰、不消耗行动。后撤不能超过移动力，全队须脱离所有敌人并保持连续性。通常本回合不能射击、冲锋或执行行动。狼狈逃亡允许穿过敌方模型，须按人数掷危险骰。已震慑的单位只能以这种方式后撤。</p>
 <h3>射击与防守</h3><p>目标是一整支部队。射击侧栏直接显示“分火与弹种”。点队号锁定该武器的目标，点“跟随”让它随主目标切换。只有一个目标时直接显示其队号。点“停火”可让单件武器停火。“全部跟随”恢复所有武器的目标，保留弹种选择。弹种和分火立即更新预估，只有点“开火”才会掷骰。同一把枪不能拆分。标记「单发」的武器各自每战只能选用一次，普通射击和警戒共用余量。试算或停火不消耗，确认开火后即使命中失败也会消耗。过载属于危险武器档位，不代表需要冷却。在射程内可让单兵切换主枪和手枪。仲裁者可开启「目标清除」放弃分火，每把爆矢步枪 +2 次攻击。带 D3、D6 的次数和伤害在结算时随机决定，预估使用完整的概率分布。逐人检查可见性和射程，再按相同攻击属性合并骰子。底座水平边距在 2″ 以内且高差不超过 5″ 即为交战。外围部队不能向已接战的普通敌军开火。接战中的普通部队仅可用近射武器攻击自己的接战对象。</p><p>战车和巨噬兽接战时仍可向内外射击，也可被外围射击。射手或目标为已接战的这类单位时，命中掷骰各 −1，近射武器射击自己的接战对象时免除此修正。爆炸武器禁射已接战目标，榴弹改用穿甲弹。突进后只可用突击武器。命中骰修正合计最多变化 1，掩体另行影响射击技术。按每名射手分别检查目标全队。各目标模型都在地形中且属于步兵，或被地形部分遮蔽时获得掩体。</p>
@@ -12787,6 +13059,15 @@ function fieldNotes(u,compact=false){
   if(a!==u)lines.push('<b class="blue">'+a.tag+'　'+a.name+(a.warlord?'（统帅）':'')+'</b>　'+a.baseText+(fieldModels(a).some(m=>m.hp)?'':'　已离场'));
   if(tyrActive()&&tyrBridge.beast(a))lines.push('<b class="gold">运输</b>　'+tyrBridge.loadInfo(a));
   if(fieldPerk(a))lines.push('<b class="gold">强化　'+esc(a.perkName)+'</b>　'+esc(a.perkText||'效果请核对数据卡'));
+  // A manually adjudicated weapon never creates a combat pool. Its sound
+  // controls live with its rules, without consuming a shot or applying damage.
+  const ref=fieldSlots[a.msParent??a.id]?.v.ref;
+  for(const i of ref?.manualGuns||[]){
+   const weapon=ref.guns[i],voice=battleSound.family(weapon.name,weapon.range===0);
+   lines.push('<b>'+esc(weapon.name)+'</b>　仅播放音效，不改变战局。'+
+    '<div class="manualWeaponAudio" data-voice="'+voice+'"><button type="button" data-weapon-sound="attack">攻击音效</button>'+
+    '<button type="button" data-weapon-sound="hit">受击音效</button></div>')
+  }
   for(const rule of unique(a.manualRules||[])){
    const pending=rule==='数据卡专属能力需手动裁定'?Object.entries(fieldSlots[a.msParent??a.id].v.support||{'单位专属能力暂未接入':['手动']}).filter(([,v])=>v[0]==='手动'||v[0]==='部分').map(([name,v])=>name+'（'+v[0]+'）'):[rule];
    for(const item of pending){if(!manual.has(item))manual.set(item,[]);manual.get(item).push(a.tag)}
@@ -12876,14 +13157,14 @@ function detailsP(id,idx=G.inspect===id?G.inspectModel:0,reason=''){
   return detailsP(v.id,v.models.findIndex(m=>fieldUI()?fieldOrigin(v,m)===u:m.hero),(fieldUI()?u.tag+' '+u.name:'S7 连长')+' · 附编 '+v.tag+' · 点数在军表中单列')
  }
  const m=u.models[idx]||live(u)[0]||u.models[0];
- popup(u.tag+'　'+u.name,(reason?hint(reason):'')+small(u.en+'　'+u.baseText+(fieldUI()?'　'+priceOf(u)+(fieldGuests(u).length?' 点（含附编）':' 点')+'　军表装备':(training?'　教学　':'　'+points[u.side][u.slot]+' 点　')+(kitCodes.has(u.id)?'自选装备':'预设装备')))+
+ popup(u.tag+'　'+squadName(u),(reason?hint(reason):'')+small((squadName(u)!==u.name?'护卫　'+u.name+'　':'')+u.en+'　'+u.baseText+(fieldUI()?'　'+priceOf(u)+(fieldGuests(u).length?' 点（含附编）':' 点')+'　军表装备':(training?'　教学　':'　'+points[u.side][u.slot]+' 点　')+(kitCodes.has(u.id)?'自选装备':'预设装备')))+
   infoP(u,m.i,true)+feature(u)+(fieldUI()&&fieldGuests(u).length?para('本队共 '+u.models.length+' 枚，包含附编成员。'):para(doctrine(u).rule||''))+(u.framed&&(!fieldUI()||[5,14].includes(unitKind(u)))?small('车体按 135 × 105 mm 估算，底座按 Ø 100 mm 计算。'):'')+
   `<h3>逐人装备　·　选择编号可查看属性</h3>${u.models.map(x=>`<div class="kitrow readout">${btn('member-'+id+'-'+x.i,x.code+' '+roleLabel(u,x),x.i===m.i?'active compact':'compact')}<div>${x.hp?x.hp+' / '+x.max+' 生命':'离场'}　${gearSummary(u,x)}</div>${btn('skin-'+id+'-'+x.i,'换图','light compact')}</div>`).join('')}<h3>全队武器与词条</h3>${weaponBook(u,u.models)}<div class="stack">${duo(btn('skin-'+id,'导入整队棋面'),btn('clearSkin-'+id,'恢复默认棋面'))}${duo(btn('list-'+u.side,'查看阵营军表'),btn('close',G.phase==='ready'?'返回备战':'返回战场'))}</div>`)
 }
 
 // Attack desk. Actual odds derive from the selected weapons, never an average soldier.
 function comparison(u,v){
- const one=(a,role)=>`<button data-act="detail-${a.id}" title="打开${a.name}装备" style="--team:${tints[a.side]}"><small>${role}　${a.tag}　↗</small><b>${a.name}</b><span>${live(a).length}/${a.n} 人　${hp(a)}/${capacity(a)} 生命</span><span>韧性 ${a.t}　豁免 ${a.sv}+${a.inv?' · 特保 '+a.inv+'+':fieldUI()&&a.guard!=null&&live(a).some(m=>m.hero&&m.inv)?' · 角色 '+unique(live(a).filter(m=>m.hero&&m.inv).map(m=>m.inv+'+')).join('/'):!fieldUI()&&a.guard!=null&&live(a).some(m=>m.hero)?' · 连长 4+':''}</span>${onMission(a)?'<span class="missionWard">守卫 '+letters[a.vow.site]+' · 不怕痛 5+</span>':''}</button>`;
+ const one=(a,role)=>`<button data-act="detail-${a.id}" title="打开${squadName(a)}装备" style="--team:${tints[a.side]}"><small>${role}　${a.tag}　↗</small><b>${squadName(a)}</b><span>${live(a).length}/${a.n} 人　${hp(a)}/${capacity(a)} 生命</span><span>韧性 ${a.t}　豁免 ${a.sv}+${a.inv?' · 特保 '+a.inv+'+':fieldUI()&&a.guard!=null&&live(a).some(m=>m.hero&&m.inv)?' · 角色 '+unique(live(a).filter(m=>m.hero&&m.inv).map(m=>m.inv+'+')).join('/'):!fieldUI()&&a.guard!=null&&live(a).some(m=>m.hero)?' · 连长 4+':''}</span>${onMission(a)?'<span class="missionWard">守卫 '+letters[a.vow.site]+' · 不怕痛 5+</span>':''}</button>`;
  return `<div class="versus">${one(u,'攻击方')}${one(v,'目标')}</div>`
 }
 function metrics(r){
@@ -12910,7 +13191,7 @@ function attackPanel(u,v,done=false){
  const shoot=G.phase==='shoot',f=front(u,v),r=f.report;
  const opts=shoot?availableShots(u):[];
  const targets=done?[]:shoot?opts.map(o=>o.v):chargeOptions(u);
- const choices=targets.map(w=>`<button title="${w.name}　${unitGap(u,w).toFixed(1)}″" data-act="target-${w.id}" class="${w===v?'active':''}">${w.tag}${w===v?' ✓':''}</button>`).join('');
+ const choices=targets.map(w=>`<button title="${squadName(w)}　${unitGap(u,w).toFixed(1)}″" data-act="target-${w.id}" class="${w===v?'active':''}">${w.tag}${w===v?' ✓':''}</button>`).join('');
  const gap=`<span class="distance">边距 ${unitGap(u,v).toFixed(1)}″</span>`;
  let main=shoot?`<div class="targetBar gunTargets">${gold(G.watch?'警戒射击':'主目标')}${choices}${gap}</div>`:
   `<div class="spread">${gold(done?'近战　·　已接敌':'接战　·　目标对比')}${gap}</div>`+(done?'':`<div class="targetBar">${choices}</div>`);
@@ -12944,10 +13225,10 @@ function fullCompare(){
  let main=comparison(u,v);
  for(const id of unique([v.id,...f.targets])){
   const t=get(id),r=expected(f.shots,t);
-  main+=`<h3>${t.tag}　${t.name}　/　${attText(f.shots.filter(q=>q.target===id))} 次攻击</h3>${metrics(r)}${small(expectedLine(r))}${forecastRows(r.pools,t)}`
+  main+=`<h3>${t.tag}　${squadName(t)}　/　${attText(f.shots.filter(q=>q.target===id))} 次攻击</h3>${metrics(r)}${small(expectedLine(r))}${forecastRows(r.pools,t)}`
  }
  main+=para('命、伤、豁和 D 分别指命中、致伤、豁免和单次伤害。百分比为含重掷的单次检定成功率。失守率只针对需要豁免的伤害。理论伤害不扣溢出，预计扣血逐发扣除过量伤害并以目标现有生命为上限。命中、致伤和未挡为计划全数执行的均值。其他单位的后续攻击另计。');
- main+=`<div class="bothBooks">${[u,v].map(w=>`<div><h3 style="color:${tints[w.side]}">${w.tag}　${w.name}</h3>${feature(w)}${weaponBook(w)}</div>`).join('')}</div>`;
+ main+=`<div class="bothBooks">${[u,v].map(w=>`<div><h3 style="color:${tints[w.side]}">${w.tag}　${squadName(w)}</h3>${feature(w)}${weaponBook(w)}</div>`).join('')}</div>`;
  popup('逐武器试算　/　'+u.tag+' → '+v.tag,main+btn('close','返回战场'))
 }
 function fieldModePicks(w,key,shot,dest,pick){
@@ -12992,8 +13273,8 @@ function firePlan(u,v,opts,f){
   }
   const soloTarget=G.watch||G.concentrate||opts.length===1,canFollow=vs.includes(v);if((G.concentrate||G.watch)&&!canFollow)continue;
   const followText=soloTarget?v.tag:canFollow?'跟随':'不可达';
-  let targets=pick('weapon',key,'main',followText,label+'跟随主目标 '+v.tag+' '+v.name+(canFollow?'':' · 该武器无法攻击'),follow||soloTarget&&aim===v.id);
-  if(!soloTarget)targets+=vs.map(t=>pick('weapon',key,t.id,t.tag,label+'锁定 '+t.tag+' '+t.name,aim===t.id)).join('');
+  let targets=pick('weapon',key,'main',followText,label+'跟随主目标 '+v.tag+' '+squadName(v)+(canFollow?'':' · 该武器无法攻击'),follow||soloTarget&&aim===v.id);
+  if(!soloTarget)targets+=vs.map(t=>pick('weapon',key,t.id,t.tag,label+'锁定 '+t.tag+' '+squadName(t),aim===t.id)).join('');
   targets+=pick('weapon',key,-1,'停火',label+'停火',aim===-1);
   let swap='';
   if(fieldUI()){
@@ -13013,7 +13294,7 @@ function firePlan(u,v,opts,f){
  for(const p of plans)for(const k of activeList(p))on.add(k);
  const ribbon=all.length?'<div class="weaponTerms"><small>武器</small>'+stamp(all,on)+'</div>':'';
  const split=f.targets.some(id=>id!==v.id);
- const totals=split?`<div class="fireTotals">${f.targets.map(id=>{const t=get(id),r=expected(f.shots,t);return `<span title="${t.name}　${r.att} 次攻击"><b>${t.tag}</b> 预计 −${dec(r.loss)}</span>`}).join('')}</div>`:'';
+ const totals=split?`<div class="fireTotals">${f.targets.map(id=>{const t=get(id),r=expected(f.shots,t);return `<span title="${squadName(t)}　${r.att} 次攻击"><b>${t.tag}</b> 预计 −${dec(r.loss)}</span>`}).join('')}</div>`:'';
  return `<section class="firePlan${fieldUI()?' fieldPlan':''}" aria-label="分火与弹种" data-team="${u.id}">
  <div class="spread fireHead"><strong>分火与弹种</strong><small>${shooters}/${live(u).length} 人 · ${f.shots.length} 件武器</small>${btn('clearOrders','全部跟随','light small',!Object.keys(G.split).length)}</div>
  ${ribbon}<div class="fireBody">${rows.join('')}${weaponStrip(u,f)}</div>${totals}</section>`
@@ -13181,7 +13462,7 @@ function tacticalOverlay(u){
  }
  return ''
 }
-const shortTeam=(u)=>u.tag+' '+u.name;
+const shortTeam=(u)=>u.tag+' '+squadName(u);
 const optionBar=(units,prefix,ids)=>'<div class="choiceLine">'+units.map(v=>btn(prefix+'-'+v.id,v.tag+(ids.includes(v.id)?' ✓':''),ids.includes(v.id)?'active compact':'compact')).join('')+'</div>';
 const moveDigest=p=>p?hint('金色虚线预览　'+p.moved+' 枚移动　最远 '+p.travel.toFixed(2)+'″<br>抵达 1″ 内 '+p.close+' 枚　进入交战 '+p.count+' 枚'):hint('当前没有找到符合条件的移动方案。');
 function flightControl(u){
@@ -13480,6 +13761,7 @@ const actionNotes={
  fit:['还原缩放','恢复棋盘的默认缩放比例。'],
  help:['规则','打开任务计分、战斗流程和操作说明。'],
  new:['对局管理','打开本局管理菜单，可导出或读取存档。'],
+ deleteSave:['删除本局存档','确认后删除本局在这台设备上的进度。其他对局和保存的军表不受影响。'],
  skin:['导入棋图','选择本机的图片作为棋子图案。只影响显示，底座和属性保持不变。'],
  clearSkin:['还原棋图','清除这支队伍的自定义图案，恢复默认标志。']
 };
@@ -13500,7 +13782,7 @@ function reserveHelp(u){
 const riftHelp='恶魔入侵 · 全队完全位于混沌阴影内或同神大魔 6″ 内时，深入打击距敌须超过 6″，其他落点须超过 8″。';
 function entryHelp(u,p){
  if(p?.scout)return scoutHelp(u).slice(0,2);
- const deep=deepStrike(u),rule=deep?'可在战场内选择落点，无需贴边。':'全队须完全位于场边 6″ 内。'+(entryRound(u)<3?'本轮不能进入敌方部署区。':'');
+ const deep=deepStrike(u),rule=deep?'可在战场内选择落点，无需贴边。':'全队须完全位于场边 6″ 内。'+(entryRound(u)<3?'本轮不能进入敌方部署区。':'可以从敌方一侧入场。');
  return [(p?.rapid?'迅速入场 · ':'')+(deep?'深入打击':'预备队入场')+' · '+u.tag,deep&&chapterRule('rift',u)?riftHelp:rule+'每枚底座与全部敌军的水平距离须超过 8″。']
 }
 function doctrineTip(n,u,disabled){
@@ -13553,7 +13835,7 @@ function marineActionHelp(i){
  if(!desc&&u.perkName?.replace(/（升级）$/,'')===key)desc=u.perkText;
  if(key==='联合部署')desc='标记被本运输工具命中的敌队。本回合刚下车的友军攻击该目标时获得连击 1。';
  if(key==='暗影大师')desc=o.name.includes('保留')?'本次射击不取消隐藏资格。放弃本次射击后移动。':'掷 D6 决定额外移动上限。本回合不能冲锋，也不能再选保留隐藏资格。';
- return [o.name+(key==='辨识优先目标'?' · '+terrainZones[o.arg].name:''),desc||tags[key],u.tag+(v?' → '+v.tag+' '+v.name:' · '+u.name)]
+ return [o.name+(key==='辨识优先目标'?' · '+terrainZones[o.arg].name:''),desc||tags[key],u.tag+(v?' → '+v.tag+' '+squadName(v):' · '+squadName(u))]
 }
 function actionHelp(el){
  const [key,a,b]=(el.dataset.act||el.dataset.do||'').split('-');
@@ -13578,7 +13860,7 @@ function actionHelp(el){
   case 'first':return ['决定先手',i===2?'双方各掷一枚 D6，高者先部署并先行动。平手重掷。':armies[i]+'先部署一队，随后双方交替部署。'];
   case 'later':return ['查看编队','暂不决定先手。可先设置预备队、搭乘关系和任务。'];
   case 'musterView':return ['查看'+armies[i],'切换编队清单，不改变当前的部署顺序。'];
-  case 'musterPick':return [get(i).tag+' · '+get(i).name,el.hasAttribute('data-draggable')?'点选后在地图上指定落点，也可直接拖到地图。':'查看单位详情。预备队和斥候可在编队栏勾选。'];
+  case 'musterPick':return [get(i).tag+' · '+squadName(get(i)),el.hasAttribute('data-draggable')?'点选后在地图上指定落点，也可直接拖到地图。':'查看单位详情。预备队和斥候可在编队栏勾选。'];
   case 'recommend':return ['预览推荐落点','在己方区域预览整队位置。可再拖动或切到单兵微调，确认后才上场。'];
   case 'march':return ['确认本队部署',off?previewValidity().error||'请修正落点。':'本队位置确定后轮到对手。若对手已放完，则继续部署己方。'];
   case 'deployed':return ['完成部署',off?'场外还有待部署的队伍。请先确认落点，或按额度调入预备队。':'锁定预备队和斥候选择，按规则处理重部署、战前行动和第一回合。'];
@@ -13586,7 +13868,7 @@ function actionHelp(el){
   case 'solo':return ['逐枚调整','点击队员后拖到新位置。所有底座都要符合部署和单位连续性要求。']
  }
  if(G.redeploy)switch(key){
-  case 'observerPick':return [unitBarLabel(get(i))+' · '+get(i).name,'选择本队，再点地图调整部署或转入战略预备队。附编角色随队行动。',off?'请先确认或撤回当前预览':'选择与预览不消耗名额'];
+  case 'observerPick':return [unitBarLabel(get(i))+' · '+squadName(get(i)),'选择本队，再点地图调整部署或转入战略预备队。附编角色随队行动。',off?'请先确认或撤回当前预览':'选择与预览不消耗名额'];
   case 'observerReserve':case 'observerConfirm':return [get(G.redeploy.source).perkName+' · 战略预备队','将本队连同附编移出战场，允许超出普通预备队上限。入场时机和落点限制仍然适用。','确认消耗 1 个重部署名额'];
   case 'observerFinish':return ['结束重部署','保留已确认的位置和预备队，放弃未用名额，继续处理战前行动。','剩余 '+(3-G.redeploy.used.length)+' 个名额'];
   case 'march':return ['确认本队重部署',off?previewValidity().error||'请先调整本队位置。':'确认后消耗 1 个名额，本队不能重复选择。首回合移动不受影响。']
@@ -13601,7 +13883,7 @@ function actionHelp(el){
  case 'msUndo':return ['撤销上一段','退回前一个落点，返还这一段的移动距离。'];
  case 'msStay':return ['留在原地','清除本次路线，结束反应。该能力本次已使用。'];
  case 'msDone':return [el.textContent,G.msHeal?'放弃未用的治疗点，已恢复的耐伤保留。':G.msWait?.vehicleAction?'放弃本次预览，乘员留在车内。':G.msShift?.pod?'保留先前已确认的离舱方案。':G.msShift?'拖动高亮棋子预览路线，确认后在终点结算一次移动。':G.msWait?.name==='divide'?'保持原来的十人小队。':'保留已生效的选择，跳过这个时机剩余的可选能力。'];
- case 'tyrPod':if(tyrActive()&&tyrBridge.beast(get(n)))return [get(n).name+' · 搭乘',get(i)?.aboard===n?'取消搭乘，恢复独立部署。':'随运输单位部署。移动阶段点乘员队号可选脱离方向。',tyrBridge.loadInfo(get(n))];
+ case 'tyrPod':if(tyrActive()&&tyrBridge.beast(get(n)))return [squadName(get(n))+' · 搭乘',get(i)?.aboard===n?'取消搭乘，恢复独立部署。':'随运输单位部署。移动阶段点乘员队号可选脱离方向。',tyrBridge.loadInfo(get(n))];
   return ['孢子舱',get(i)?.aboard===n?'取消搭乘，恢复独立部署。':'随孢子舱从预备队入场，落点须能放下乘员，入场时自动下舱。'];
  case 'tyrTaxPass':return ['虫群领主 · 恶意临身','每个玩家回合一次。敌军对虫群领主 12″ 内的单位使用计谋时，默认多收 1 CP。点击可让下一次符合条件的计谋原价通过，保留本回合加费机会。预览和取消不消耗次数。'];
  case 'tyrSeed':return [el.textContent,'代替本队射击，在地图上预览孢子位置，满足范围和距敌要求后确认生成。'];
@@ -13624,7 +13906,7 @@ function actionHelp(el){
   if(!p)return;
   if(p.kind==='tyr')return [p.j.rule,tyrBridge.description(p.j.rule),el.textContent];
   if(p.kind==='homer')return ['传送信标 · '+u.tag,'点地图预览位置，确认后不能再移。仅供本队迅速入场，不能用于普通深入打击。',off?'请先选定位置':'确认后本队本战不能再放置'];
-  if(p.kind==='triangulate')return [get(n).tag+' · '+get(n).name,tags['已发现'],isSpotted(get(n))?'该队已经被标记，重复选择不叠加':'可见且在 12″ 内 · 选择不消耗射击机会'];
+  if(p.kind==='triangulate')return [get(n).tag+' · '+squadName(get(n)),tags['已发现'],isSpotted(get(n))?'该队已经被标记，重复选择不叠加':'可见且在 12″ 内 · 选择不消耗射击机会'];
   if(p.kind==='purpose'){
    if(n<sites.length)return ['唯一使命 · 守卫 '+letters[n]+' 点','在指定点范围内，基础控制力为 15，获得不怕痛 5+。震慑仍会失去控制力。','本战仅选一次 · 离开范围暂停'];
    const enemy=get(n-sites.length);
@@ -13637,7 +13919,7 @@ function actionHelp(el){
   const [name,desc]=operationInfo(p,get(i));
   const priced=['dangerRoll','ram','armor','counter','smoke','courage','cyst'].includes(p.kind);
   const detail=priced?priceNote(get(i),p.kind==='dangerRoll'?'指挥重掷':name,['counter','cyst'].includes(p.kind)?2:1):'';
-  return [name,desc+detail,get(i).tag+' · '+get(i).name]
+  return [name,desc+detail,get(i).tag+' · '+squadName(get(i))]
  }
  case 'passOption':{
   if(!p)return;
@@ -13684,7 +13966,7 @@ function actionHelp(el){
  case 'sidearm':return ['切换主枪与近射武器','只切换这一名射手的武器，并重置他的分火选择。',off?'近射武器没有可攻击的目标':''];
  case 'target':{
   const v=get(i),text=G.phase==='charge'?'查看距离和冲锋成功率。掷出冲锋距离后再选择要接敌的队伍。':G.phase==='melee'?'切换近战主目标，重置本次近战分配。':'更换主目标。独立分火的武器保留各自选择。';
-  return [v.tag+' · '+v.name,text,'最近距离 '+unitGap(u,v).toFixed(1)+'″']
+  return [v.tag+' · '+squadName(v),text,'最近距离 '+unitGap(u,v).toFixed(1)+'″']
  }
  case 'fire':return G.watch?['警戒射击 · '+watchCost(u)+' CP',tags['警戒射击']+priceNote(u,'警戒射击'),off?'当前分配下无可用攻击':'确认后才扣费']:['确认开火',off?'没有可用射击，请检查射程、弹种和停火分配。':'锁定当前目标、分火和弹种，按批掷骰。单发武器开火后消耗次数。'];
  case 'charge':return ['宣布冲锋','先掷 2D6 决定距离，再选一个或多个可接敌的目标。'+(chargeBonus(u)?'本队冲锋骰加 '+chargeBonus(u)+'。':'')+(airborne(u)?'飞行使上限减少 2″。':'')];
@@ -13711,13 +13993,13 @@ function actionHelp(el){
   const v=get(i);if(!v)return;
   if(orderWindow()&&v.side===G.side){
    const ok=readyTeams().includes(v);
-   return [unitBarLabel(v)+' · '+v.name,ok?(v===who()?'当前'+orderLabel()+'。确认行动前，可改选其他亮起的队伍。':'点击切换'+orderLabel()+'。切换会清空当前队的攻击预览，不消耗行动。'):orderReason(v),
+   return [unitBarLabel(v)+' · '+squadName(v),ok?(v===who()?'当前'+orderLabel()+'。确认行动前，可改选其他亮起的队伍。':'点击切换'+orderLabel()+'。切换会清空当前队的攻击预览，不消耗行动。'):orderReason(v),
     ok?(G.watch?'警戒仅选一队':G.phase==='melee'?'按当前近战步骤与先攻资格选择':'按你选择的顺序逐队结算'):'可点击查看资料']
   }
-  if(G.scouting&&readyTeams().includes(v))return [v.tag+' · '+v.name,'点击切换斥候。每队确认一次移动或留在原地，终点距敌须超过 8″。','战前斥候 '+scoutRange(v)+'″'];
+  if(G.scouting&&readyTeams().includes(v))return [v.tag+' · '+squadName(v),'点击切换斥候。每队确认一次移动或留在原地，终点距敌须超过 8″。','战前斥候 '+scoutRange(v)+'″'];
   if(v.shaken&&canSeeUnit(v))return shockHelp(v);
-  if(v.reserve)return [v.tag+' · '+v.name,...entryHelp(v).slice(1),eligibleArrival(v)?'在己方移动阶段可选择入场':'当前留在预备队'];
-  return [v.tag+' · '+v.name,!hp(v)?'已离场，可查看资料。':v.aboard!=null?'已搭乘 '+get(v.aboard).tag+'，在移动阶段可选择脱离。':'点击选择可行动的队伍，或查看队伍资料。',v.baseText]
+  if(v.reserve)return [v.tag+' · '+squadName(v),...entryHelp(v).slice(1),eligibleArrival(v)?'在己方移动阶段可选择入场':'当前留在预备队'];
+  return [v.tag+' · '+squadName(v),!hp(v)?'已离场，可查看资料。':v.aboard!=null?'已搭乘 '+get(v.aboard).tag+'，在移动阶段可选择脱离。':'点击选择可行动的队伍，或查看队伍资料。',v.baseText]
  }
  }
 }
@@ -14286,6 +14568,214 @@ function createTokenSignals({ctx,cap,noise,tau,stroke,ray,ring,glow}){
  return {model,cues,start,release,draw,element,registerSkin,tintOf}
 }
 
+// Short, non-musical weapon sounds. Synthesize once per family, entirely offline.
+// Sample noise, variation and playback use no battle state or game random numbers.
+const battleSound=(()=>{
+ const key='W11-battle-audio-v1',defaults={volume:40,muted:false};
+ let ctx,master,options=load(),unavailable=false,persistent=true,variation=0;
+ const buffers=new Map(),voices=new Set();
+ function load(){
+  try{
+   const o=JSON.parse(localStorage.getItem(key));
+   if(o&&Number.isInteger(o.volume)&&o.volume>=0&&o.volume<=100)return {volume:o.volume,muted:o.muted===true}
+  }catch{}
+  return {...defaults}
+ }
+ function synth(kind){
+  const rate=32000,buf=ctx.createBuffer(1,rate*.72,rate),samples=buf.getChannelData(0);
+  let seed=7631,end=0;
+  const tau=2*Math.PI,random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2147483648)-1;
+  // Per-layer envelope in milliseconds. Decay and pitch can sweep independently.
+  function layer(at,duration,level,fn,rise=1){
+   const offset=at*32,len=duration*32;
+   end=Math.max(end,offset+len);
+   for(let i=0;i<len;i++){
+    const x=i/len,t=i/rate;
+    samples[offset+i]+=level*Math.min(1,i/(rise*32))*Math.exp(-4.6*x)*(1-x*x)*fn(x,t)
+   }
+  }
+  function body(at,ms,level,from,to,rise){
+   let phase=0;
+   layer(at,ms,level,x=>Math.sin(phase+=tau*(to+(from-to)*Math.exp(-8*x))/rate),rise)
+  }
+  function grit(at,ms,level,cutoff,low=0,rise=1){
+   let smooth=0,bass=0;
+   const k=1-Math.exp(-tau*cutoff/rate),roll=1-Math.exp(-tau*low/rate);
+   layer(at,ms,level,()=>{
+    smooth+=(random()-smooth)*k;bass+=(smooth-bass)*roll;return (smooth-bass)/Math.sqrt(k)
+   },rise)
+  }
+  function crack(strength){grit(0,60,strength,9500,980,.3);body(0,85,.31,480,94,.4)}
+  function steel(at,level){
+   for(const f of [1103,1791,2710])body(at,182,level,f,f*.96)
+  }
+  switch(kind){
+   case 'rail':crack(.95);grit(12,370,.41,3100,530);body(4,210,.28,1640,142);body(0,260,.61,223,57);break;
+   case 'laser':body(0,196,.59,2000,258);body(0,168,.23,3210,489);grit(1,120,.32,6600,1800);break;
+   case 'plasma':body(0,90,.32,182,980,19);body(31,348,.57,1140,61);body(34,270,.26,1620,175);grit(28,328,.59,1750,105);break;
+   case 'melt':body(0,345,.52,603,70);grit(0,460,.77,1350,85,8);grit(16,296,.35,5100,900);break;
+   case 'arc':for(const t of [0,31,46,94,129]){grit(t,52,.71,10900,920);body(t,88,.33,1325,139)}break;
+   case 'fire':grit(0,562,.92,700,74,54);grit(21,530,.35,5300,840,74);body(0,250,.34,180,50,12);break;
+   case 'shell':crack(.69);body(0,490,.76,142,37);grit(8,655,.81,500);grit(45,417,.38,2240,230,20);break;
+   case 'spore':case 'acid':
+    grit(0,346,.63,kind==='spore'?1040:5300,380,12);
+    for(let j=0;j<7;j++)body(j*19,78,.31,300+j*101,kind==='spore'?72:273);
+    break;
+   case 'whip':grit(0,215,.51,3900,400,58);crack(.39);grit(92,91,.83,8400,510);break;
+   case 'slash':case 'claw':case 'chain':
+    grit(0,289,.74,2800,248,68);
+    if(kind==='chain')for(let i=0;i<13;i++)grit(i*14,36,.56,2180,130);
+    else if(kind==='claw')for(const t of [42,73,112])grit(t,80,.53,6420,620);
+    else steel(56,.105);
+    break;
+   case 'smash':grit(0,323,.81,860,96,54);body(0,285,.48,320,47,33);break;
+   case 'guard':grit(0,104,.78,7410,450);steel(0,.2);body(0,145,.36,461,213);break;
+   case 'shield':body(0,310,.47,313,675);body(0,383,.31,416,805);grit(0,171,.4,1260);break;
+   case 'absorb':grit(0,232,.69,580,135);body(0,250,.44,202,54);break;
+   case 'break':body(0,514,.87,138,42);grit(0,521,.81,1380);grit(86,300,.53,6100,610);steel(122,.105);break;
+   case 'burn':grit(0,167,.88,2410);body(0,240,.6,286,70);grit(24,378,.42,7940,1680);break;
+   case 'rend':grit(0,185,.81,970);body(0,164,.76,250,66);for(const t of [22,49,88])grit(t,94,.4,3730,256);break;
+   case 'hit':body(0,186,.79,297,72);grit(0,211,.74,1780,90);steel(12,.094);break;
+   default:crack(.86);body(1,245,.7,226,56);grit(0,296,.72,820);grit(58,109,.27,4800,1200)
+  }
+  // Small early reflections add depth while keeping rapid volleys intelligible.
+  for(let i=end-1;i>=0;i--){samples[i+1200]+=samples[i]*.14;samples[i+1824]+=samples[i]*.08}
+  const clip=ctx.createBuffer(1,end+1824,rate),data=clip.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.tanh(samples[i]*1.4)*.8;
+  return clip
+ }
+ const silent=()=>options.muted||!options.volume;
+ function level(){
+  if(master)master.gain.setTargetAtTime(silent()?0:.72*(options.volume/100)**1.25,ctx.currentTime,.012)
+ }
+ function unlock(){
+  if(unavailable||silent())return;
+  try{
+   if(!ctx){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    ctx=new Audio();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);level();
+   }
+   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{if(dialog.open)reflect()})
+  }catch{unavailable=true;if(dialog.open)reflect()}
+ }
+ function stop(){
+  for(const node of voices)node.stop();
+  voices.clear()
+ }
+ function cue(kind,delay=0,gain=1){
+  if(!ctx||!master||unavailable||silent()||document.hidden||ctx.state!=='running')return;
+  try{
+   if(!buffers.has(kind))buffers.set(kind,synth(kind));
+   // Limit simultaneous voices in accelerated AI turns and large squads.
+   if(voices.size>=8){const oldest=voices.values().next().value;oldest.stop();voices.delete(oldest)}
+   const node=ctx.createBufferSource(),mix=ctx.createGain();
+   node.buffer=buffers.get(kind);node.playbackRate.value=[1,.965,1.045,.99,1.025][variation++%5];
+   mix.gain.value=gain;node.connect(mix);mix.connect(master);
+   node.onended=()=>{voices.delete(node);node.disconnect();mix.disconnect()};
+   node.start(ctx.currentTime+delay/1000);voices.add(node)
+  }catch{unavailable=true;if(dialog.open)reflect()}
+ }
+ // The battle renderer supplies known visual families. Expanded books and lessons
+ // also use localised and English profile names, including entirely new weapons.
+ function family(name,melee=false,fallback){
+  if(melee&&/链锯|链剑|chain(sword|axe|fist)/i.test(name))return 'chain';
+  if(fallback&&fallback!=='bolt'&&fallback!=='slash')return fallback;
+  if(melee)return /锤|拳|钳|撞|冲击|fist|hammer|ram/i.test(name)?'smash':
+   /爪|镰|尾刺|牙|claw|talon|fang/i.test(name)?'claw':/鞭|whip/i.test(name)?'whip':'slash';
+  if(/等离子|离子|巫火|灵能|plasma|psychic/i.test(name))return 'plasma';
+  if(/热熔|熔融|melta|fusion/i.test(name))return 'melt';
+  if(/激光|光束|lascannon|lasgun|laser/i.test(name))return 'laser';
+  if(/雷电|电弧|特斯拉|tesla|shock|lightning/i.test(name))return 'arc';
+  if(/狙击|磁轨|轨道枪|sniper|railgun/i.test(name))return 'rail';
+  if(/毒|酸|胆汁|venom|acid|bile/i.test(name))return 'acid';
+  if(/孢|虫|刺|spore|barb/i.test(name))return 'spore';
+  if(/火焰|喷火|焚烧|烈焰|洪流|flame|inferno/i.test(name))return 'fire';
+  if(/导弹|榴弹|火箭|炸药|炮组|主炮|战斗炮|missile|grenade|rocket|cannon/i.test(name))return 'shell';
+  return 'bolt'
+ }
+ function attack(family,count=1,fast=false,delay=0){
+  if(count<1)return;
+  const burst=fast?1:Math.min(count,['bolt','arc','spore','acid','chain'].includes(family)?3:['fire','shell','smash'].includes(family)?1:2);
+  for(let j=0;j<burst;j++)cue(family,delay+j*(['slash','claw','chain'].includes(family)?107:66),(j?.61:.92)*(fast?.68:1))
+ }
+ function impacts(family,events,delay=0,fast=false){
+  const heard=new Set();
+  for(const e of events){
+   const tone=e.kind==='inv'?'shield':e.kind==='pain'?'absorb':e.blocked?'guard':e.removed?'break':
+    ['plasma','laser','melt','fire','arc'].includes(family)?'burn':
+    ['acid','spore','claw','whip','chain','slash'].includes(family)?'rend':'hit';
+   if(heard.has(tone))continue;
+   heard.add(tone);
+   cue(tone,delay+(e.offset||0)*(fast?.23:1),(heard.size===1?.9:.62)*(fast?.72:1))
+  }
+ }
+ const dialog=document.createElement('dialog');
+ dialog.id='soundPanel';dialog.setAttribute('aria-labelledby','soundTitle');
+ dialog.innerHTML='<div class="soundHeading"><h2 id="soundTitle">音效设置</h2><button type="button" data-sound-close aria-label="关闭音效设置">×</button></div>'+
+  '<div class="soundVolume"><label for="soundLevel">战斗音量</label><output for="soundLevel"></output></div>'+
+  '<input type="range" id="soundLevel" min="0" max="100" step="1" autofocus>'+
+  '<div class="soundVolume"><span>武器攻击和受击共用此音量</span><button type="button" id="soundMute">静音</button></div>'+
+  '<fieldset><legend>试听</legend><div>'+[['bolt','爆矢齐射'],['plasma','等离子'],['chain','链锯剑'],['hit','受击']].map(([k,name])=>
+   '<button type="button" data-listen="'+k+'"><span aria-hidden="true">▶</span> '+name+'</button>').join('')+'</div></fieldset>'+
+  '<p role="status"></p>';
+ document.body.append(dialog);
+ const slider=dialog.querySelector('input'),mute=dialog.querySelector('#soundMute');
+ function reflect(){
+  slider.value=options.volume;
+  slider.setAttribute('aria-valuetext',options.volume+'%');
+  dialog.querySelector('output').textContent=options.volume+'%';
+  mute.textContent=silent()?'取消静音':'静音';
+  for(const b of dialog.querySelectorAll('[data-listen]'))b.disabled=silent()||unavailable;
+  dialog.querySelector('[role=status]').textContent=unavailable?'浏览器暂不支持音频播放。':!persistent?'当前浏览器无法保存，设置仅在本页有效。':
+   silent()?'已静音，调高音量即可恢复。':'调节即时生效，设置自动保存在本机。';
+  for(const b of document.querySelectorAll('[data-sound-open]')){
+   b.title='音效设置 · '+(silent()?'已静音':options.volume+'%');
+   b.classList.toggle('soundOff',silent())
+  }
+ }
+ function change(){
+  if(silent())stop();else unlock();
+  level();
+  try{localStorage.setItem(key,JSON.stringify(options));persistent=true}catch{persistent=false}
+  reflect()
+ }
+ slider.addEventListener('input',()=>{options.volume=Number(slider.value);options.muted=false;change()});
+ mute.onclick=()=>{options.muted=!silent();if(!options.muted&&!options.volume)options.volume=defaults.volume;change()};
+ dialog.onkeydown=e=>e.stopPropagation();
+ dialog.querySelector('[data-sound-close]').onclick=()=>dialog.close();
+ dialog.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-listen]');if(!b||b.disabled)return;
+  unlock();if(!ctx)return;
+  if(ctx.state!=='running')try{await ctx.resume()}catch{dialog.querySelector('[role=status]').textContent='浏览器未允许播放音效。';return}
+  if(!dialog.open)return;
+  stop();const k=b.dataset.listen;
+  if(k==='hit')impacts('',[{kind:'hit'}]);else attack(k,k==='bolt'?3:1)
+ });
+ // Only user gestures unlock playback. Never queue sounds while loading a saved game.
+ for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
+  if(e.isTrusted&&(!ctx||ctx.state!=='running')&&(!document.getElementById('command')||e.target.closest('[data-sound-open]')))unlock()
+ },true);
+ document.addEventListener('click',e=>{
+  const manual=e.target.closest('[data-weapon-sound]');
+  if(manual){
+   const voice=manual.closest('[data-voice]').dataset.voice;
+   if(silent()){reflect();dialog.showModal();return}
+   if(manual.dataset.weaponSound==='attack')attack(voice);
+   else impacts(voice,[{kind:'hit'}]);
+   return
+  }
+  if(!e.target.closest('[data-sound-open]'))return;
+  reflect();dialog.showModal()
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('pagehide',stop);
+ function refresh(){options=load();if(silent())stop();level();reflect()}
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refresh()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+ reflect();
+ return {family,attack,impacts,stop,dialog}
+})();
+
 // Display-only effects. Neither the game RNG nor the saved match is touched during animation.
 const fxStage=(()=>{
  const canvas=$('effects'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -14569,7 +15059,7 @@ const fxStage=(()=>{
   raf=jobs.length?requestAnimationFrame(draw):0
  }
  function release(d){tokens.release(d);d.pulse?.cancel()}
- function stop(){for(const j of jobs)release(j);jobs=[];pending.length=0;mortal.clear();cancelAnimationFrame(raf);raf=0;ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height)}
+ function stop(){for(const j of jobs)release(j);jobs=[];pending.length=0;mortal.clear();specials.clear();cancelAnimationFrame(raf);raf=0;ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height)}
  function play(events,delay=0,replay=false){
   if(!active||!events.length)return;
   const scale=!replay&&cpuTurn()&&fast?.23:1,time=performance.now();
@@ -14600,7 +15090,7 @@ const fxStage=(()=>{
      duration:['laser','rail','melt'].includes(style.kind)?555:490,offset:i*21+j*Math.min(85,285/n)})
    }
   });
-  return {shots,marks:[],procs:[],style,id:p.id}
+  return {shots,marks:[],procs:[],style,id:p.id,voice:battleSound.family(p.name,!p.range,style.kind),count:p.att}
  }
  // One signal per recipient and outcome in this batch, independent of how many dice were rolled.
  function impacts(p,results,at=scene?.shots[0]?.a||xy(center(get(G.pending?.actor??p.target)))){
@@ -14631,9 +15121,12 @@ const fxStage=(()=>{
   return events
  }
  // Deferred until commit() has drawn the new SVG. Mortal wounds can be completely absorbed.
- const pending=[],mortal=new Map();
+ const pending=[],mortal=new Map(),specials=new Set();
  function signal(kind,u,info){
-  if(!active)return;
+  // Grenades, bombs and impact abilities resolve without a weapon pool.
+  if(kind==='weapon'){specials.add(info);return}
+  if(kind==='deep')holdArrival(u);
+  if(!active&&kind!=='mortal')return;
   if(kind==='mortal'){
    for(const {i,die,goal} of info.rolls)if(die>=goal){
     const m=u.models[i];mortal.set(m,1+(mortal.get(m)||0))
@@ -14656,7 +15149,13 @@ const fxStage=(()=>{
    if(newly.length)other.push(...impacts({target:u.id},newly,xy(center(u))))
   }
   mortal.clear();
-  if(other.length)play(other)
+  const quick=cpuTurn()&&fast;
+  for(const voice of specials)battleSound.attack(voice,1,quick);
+  if(other.length){
+   play(other);
+   battleSound.impacts(specials.values().next().value,other,specials.size?(quick?40:140):0,quick)
+  }
+  specials.clear()
  }
  function sync(){
   if(pending.length){
@@ -14664,20 +15163,26 @@ const fxStage=(()=>{
    if(replace.size)jobs=jobs.filter(d=>!replace.has(d.code)||!['flight','settle'].includes(d.kind));
    play(pending.splice(0))
   }
+  // A hazard check can point at a skipped final weapon. It never fires a new volley.
   const p=G.pending?.step&&G.pending.step!=='attacks'&&poolP();
+  if(G.pending?.step==='hazard'){
+   changes(new Set());pool=p;sent=G.pending.results.length;return
+  }
   const billed=p?G.pending.results.slice(pool===p?sent:0).filter(r=>r.lost).map(r=>r.code):[];
-  changes(new Set(billed),!active||['ready','deploy'].includes(G.phase));
+  changes(new Set(billed),['ready','deploy'].includes(G.phase));
   if(!p){pool=null;sent=0;return}
   if(pool!==p){
-   pool=p;sent=0;scene=volley(p,G.pending);play(scene.shots)
+   pool=p;sent=0;scene=volley(p,G.pending);play(scene.shots);
+   battleSound.attack(scene.voice,scene.count,cpuTurn()&&fast)
   }
   showProcs(p,G.pending);
   if(sent<G.pending.results.length){
    const hits=impacts(p,G.pending.results.slice(sent));sent=G.pending.results.length;
-   scene.marks=impacts(p,G.pending.results);play(hits)
+   scene.marks=impacts(p,G.pending.results);play(hits);
+   battleSound.impacts(scene.voice,hits,0,cpuTurn()&&fast)
   }
  }
- function reset(){stop();health=new WeakMap();pool=null;scene=null;sent=0}
+ function reset(){stop();battleSound.stop();health=new WeakMap();pool=null;scene=null;sent=0}
  function initSaved(){
   reset();changes(new Set(),true);if(G.pending?.step&&G.pending.step!=='attacks'){
    pool=poolP();sent=G.pending.results.length;
@@ -14687,14 +15192,23 @@ const fxStage=(()=>{
  }
  function replay(){
   if(!scene)return;
-  stop();play(scene.shots,0,true);play(scene.procs,0,true);play(scene.marks,Math.max(360,...scene.shots.map(d=>d.offset+d.duration*.69)),true)
+  const delay=Math.max(360,...scene.shots.map(d=>d.offset+d.duration*.69));
+  stop();battleSound.stop();
+  play(scene.shots,0,true);play(scene.procs,0,true);play(scene.marks,delay,true);
+  battleSound.attack(scene.voice,scene.count);battleSound.impacts(scene.voice,scene.marks,delay)
  }
  function reflect(){
   $('fxToggle').textContent=active?'特效 开':'特效 关';$('fxToggle').setAttribute('aria-pressed',String(active))
  }
  function toggle(){active=!active;if(!active)stop();reflect();renderPanel();drawP()}
  reduce.addEventListener('change',e=>{if(e.matches&&active)toggle()});reflect();
- return {sync,signal,registerSkin:tokens.registerSkin,reset,initSaved,replay,toggle,get enabled(){return active},get running(){return jobs.length>0},get family(){return scene?.style.kind},get triggers(){return scene?.procs.map(e=>e.key)||[]}}
+ // Use the scheduled end of the last model, including stagger and AI speed.
+ function arrivalEnd(id){
+  let end=0;
+  for(const job of jobs)if(job.kind==='deep'&&job.token[0]===id)end=Math.max(end,job.end);
+  return end
+ }
+ return {sync,signal,arrivalEnd,registerSkin:tokens.registerSkin,reset,initSaved,replay,toggle,get enabled(){return active},get running(){return jobs.length>0},get family(){return scene?.style.kind},get triggers(){return scene?.procs.map(e=>e.key)||[]}}
 })();
 
 Object.assign(tags,{
@@ -14715,10 +15229,10 @@ Object.assign(tags,{
  '深入打击':'入场可越过边界限制。每枚须与所有敌人水平相距超过 8″。',
  '渗透者':'可在己方部署带外部署。距敌方部署区和敌人均须超过 8″。',
  '中继上传':'断桥任务行动。开始后本回合不能射击或冲锋。回合末仍控制目标加 2 分。震慑、离场或非跟进与重整的移动会中断。',
- '战略预备队':'战前最多 '+manual.cap/2+' 点。第二轮起可入场。没有入场的普通预备队在第三轮结束时移除。',
+ '战略预备队':'战前最多 '+manual.cap/2+' 点。第二轮起可入场。没有入场的普通预备队在第三轮结束时移除，战中撤回的队伍除外。',
  '联合单位':'同队移动与作战。护卫在时用护卫韧性，精准可针对可见角色。角色保留自己的特殊豁免和减伤。'
 });
-if(fieldUI())tags['战略预备队']='普通编队最多 '+manual.cap/2+' 点。电子监视者在部署结束后转入的单位不受此限。通常第二轮起可入场，圣骸棺匣和满足深入打击条件的先锋睿智允许所在单位首轮入场。普通预备队最晚第三轮结束前入场。';
+if(fieldUI())tags['战略预备队']='普通编队最多 '+manual.cap/2+' 点。电子监视者在部署结束后转入的单位不受此限。通常第二轮起可入场，圣骸棺匣和满足深入打击条件的先锋睿智允许所在单位首轮入场。普通预备队最晚第三轮结束前入场。战中从场上撤回的队伍不受此限，仍可在第 4、5 轮入场。';
 function fieldTransport(){
  return combined&&get(4)?.transport&&!get(4).offBoard?get(4):null
 }
@@ -14730,13 +15244,13 @@ function scoutButton(u){
 function observerPanel(u){
  const r=G.redeploy,bearer=get(r.source);
  const rows=observerOptions().map(v=>btn('observerPick-'+v.id,
-  '<span>'+unitBarLabel(v)+'　'+v.name+'</span><small>'+priceOf(v)+' 点</small>',
+  '<span>'+unitBarLabel(v)+'　'+squadName(v)+'</span><small>'+priceOf(v)+' 点</small>',
   u===v?'active':'',!!G.plan&&u!==v)).join('');
- return '<div class="decision"><i></i>部署结束　·　'+bearer.tag+' '+bearer.name+'</div>'+
+ return '<div class="decision"><i></i>部署结束　·　'+bearer.tag+' '+squadName(bearer)+'</div>'+
   '<div class="spread"><h2>'+bearer.perkName+'</h2>'+gold('已用 '+r.used.length+' / 3')+'</div>'+
   hint('选择友方'+observerKind(bearer)+'，点击地图重新摆位，或整队转入战略预备队。附编合计一支，可提前结束。')+
   (r.used.length?small('已确认　'+r.used.map(i=>unitBarLabel(get(i))+(get(i).reserve?' 入预备队':' 已摆位')).join('、')):'')+
-  (G.plan?gold('正在调整　'+unitBarLabel(u)+' '+u.name):'<div class="observerChoices">'+rows+'</div>')
+  (G.plan?gold('正在调整　'+unitBarLabel(u)+' '+squadName(u)):'<div class="observerChoices">'+rows+'</div>')
 }
 function fieldPreparation(){
  const transport=fieldTransport(),cap=manual.cap/2;
@@ -14744,7 +15258,7 @@ function fieldPreparation(){
   const used=reserveCost(side),rows=rosterView(side).filter(u=>!u.attached).map(u=>{
    const guests=fieldGuests(u),{cost,reason}=reserveInfo(u);
    const info=[tyrActive()&&tyrBridge.beast(u)?tyrBridge.loadInfo(u):'',u.warlord?'统帅':'',earlyArrival(u)?(tyrActive()&&tyrBridge.pod(u)?'空中播种':u.perkName)+' · 首轮可入场':'',...guests.map(a=>a.tag+' '+a.name+(a.warlord?'（统帅）':'')),u.aircraft?'必须预备':deepStrike(u)?'深入打击':'',homerUnit(u)?'开战可放传送信标 · 预备后可迅速入场':'',u.aboard!=null?'已搭乘 '+get(u.aboard).tag:''].filter(Boolean);
-   const label=(u.reserve?'✓ ':'')+u.tag+'　'+u.name+'　'+cost+' 点'+(info.length?'<small>'+info.join(' · ')+'</small>':'');
+   const label=(u.reserve?'✓ ':'')+u.tag+'　'+squadName(u)+'　'+cost+' 点'+(info.length?'<small>'+info.join(' · ')+'</small>':'');
    const reserve=btn('reserve-'+u.id,label,u.reserve?'active':'',!!reason);
    const seats=transport&&side===0&&(u.aboard!=null||loadAllowed(u,true))?btn('seats-'+u.id,u.aboard!=null?'✓ 下车':'搭乘 '+transport.tag,'compact'):'';
    const scout=scoutButton(u);
@@ -14758,7 +15272,7 @@ function fieldPreparation(){
 function preparation(){
  if(fieldUI())return fieldPreparation();
  const sections=[0,1].map(side=>'<div class="stack">'+gold(armies[side]+'　'+reserveCost(side)+' / '+manual.cap/2+' 点')+
- rosterOf(side).filter(u=>!u.attached).map(u=>'<div class="spread">'+btn('reserve-'+u.id,(u.reserve?'✓ ':'')+u.tag+'　'+u.name+'　'+reserveInfo(u).cost+' 点'+(deepStrike(u)?' · 深入打击':''),u.reserve?'active':'',!!reserveInfo(u).reason)+
+ rosterOf(side).filter(u=>!u.attached).map(u=>'<div class="spread">'+btn('reserve-'+u.id,(u.reserve?'✓ ':'')+u.tag+'　'+squadName(u)+'　'+reserveInfo(u).cost+' 点'+(deepStrike(u)?' · 深入打击':''),u.reserve?'active':'',!!reserveInfo(u).reason)+
  (combined&&side===0&&[0,1,2,3,12].includes(u.id)?btn('seats-'+u.id,u.aboard!=null?'✓ 下车':'搭乘','compact',u.aboard==null&&!loadAllowed(u,true)):'')+scoutButton(u)+'</div>').join('')+'</div>').join('');
  popup('战斗编队',hint('选中部队即可转入预备队。可同时替双方设定。蓝方连长可率领 S4，常规预设也可率领 S5。斥候可改为战前在己方部署带入场。第 2 轮起在移动面板直接点队名，点地图预览后确认入场。')+joinControls()+(combined?hint('S5 剩余 '+spaceLeft(get(4))+' / 14 位。重装与跳跃每枚占 2 位。'):'')+(hasHarpy?hint('T8 天妖必须预备。'):'')+sections+prime('close','确认编队'))
 }
@@ -14769,12 +15283,12 @@ function reserveBanner(){
   const status=G.plan?'请先确认或撤销移动预览':early?'强化生效 · 首轮入场':G.round<2?'第 2 轮起可入场':G.round===3&&list.some(u=>!u.relocated)?'普通预备队本轮末到期':'点击队名，预览落点';
   return '<section class="arrivals"><div class="spread"><b>预备队　'+list.length+'</b><span>'+status+'</span></div>'+list.map(v=>{
    const can=eligibleArrival(v),label=early&&!can?'第 2 轮起':deepStrike(v)?'深入打击':'入场移动';
-   return btn('callReserve-'+v.id,v.tag+'　'+label+'　·　'+v.name,'accent',!can||!!G.plan)
-  }).join('')+'</section>'
+   return btn('callReserve-'+v.id,v.tag+'　'+label+'　·　'+squadName(v)+(v.relocated?' · 战中撤回':''),'accent',!can||!!G.plan)
+  }).join('')+(list.some(u=>u.relocated)?small(G.round===battleRounds?'最后一轮，请在本阶段安排回场。':'战中撤回的队伍不受第 3 轮末移除限制。点队名，在地图拖动后确认入场。'):'')+'</section>'
  }
  const blocked=G.round<2||!!G.plan;
  const status=G.round<2?'第 2 轮起可入场':G.plan?'请先确认或撤销移动预览':G.round===3&&list.some(u=>!u.relocated)?'普通预备队本轮末到期':'点击队名，预览落点';
- return '<section class="arrivals"><div class="spread"><b>预备队　'+list.length+'</b><span>'+status+'</span></div>'+list.map(v=>btn('callReserve-'+v.id,v.tag+'　'+(deepStrike(v)?'深入打击':'入场移动')+'　·　'+v.name,'accent',blocked)).join('')+'</section>'
+ return '<section class="arrivals"><div class="spread"><b>预备队　'+list.length+'</b><span>'+status+'</span></div>'+list.map(v=>btn('callReserve-'+v.id,v.tag+'　'+(deepStrike(v)?'深入打击':'入场移动')+'　·　'+squadName(v),'accent',blocked)).join('')+'</section>'
 }
 function closestLanding(u,q){
  let gap=Infinity,near='';
@@ -14818,7 +15332,7 @@ function operationInfo(p,u){
   doctrine:['战斗条令','进入移动后，未接战的部队可点「突进 ＋D6″」，无需先选条令。'],
   armor:['蔑视之铠','选定一支被攻击的己方单位，本次敌方单位对其攻击的穿甲削弱 1。'],
   shadow:['亚空间阴影','全局一次。令所有在场敌队进行震慑检定。距突触单位 6″ 内额外 −1。'],
-  board:['搭乘运输工具','全队在车体 3″ 内，可搭乘 '+(p.carrier!=null?get(p.carrier).tag+' '+get(p.carrier).name:fieldUI()?fieldTransport()?.tag:'S5')+'。本阶段不能再脱离。'],
+  board:['搭乘运输工具','全队在车体 3″ 内，可搭乘 '+(p.carrier!=null?get(p.carrier).tag+' '+squadName(get(p.carrier)):fieldUI()?fieldTransport()?.tag:'S5')+'。本阶段不能再脱离。'],
   unload:['脱离运输工具',(get(u?.aboard??4)?.moved||get(u?.aboard??4)?.arrived)?'迅速脱离。下车后不能再次移动或冲锋。':'战术脱离后可常规移动或突进。若受阻只能战斗脱离，进行危险检定并震慑。'],
   bomb:['孢子雷囊','选择敌人投放孢子。每个 3+ 造成 1 致命伤。随后天妖离场。'],
   dangerRoll:['危险检定 · 指挥重掷',p.kind==='dangerRoll'?'<span class="diceLine">'+p.ds.map(n=>factionDice.result(n,get(p.ids[0]).side,factionDice.grade(n,3),'危险检定')).join('')+'</span>骰面 '+p.ds.join(' · ')+'。1–2 失败，可选一枚重掷。其余骰点保留。':''],
@@ -14844,39 +15358,39 @@ function operationPanel(){
     const d=unitGap(u,v),odds=lock=>Array.from({length:11},(_,i)=>i+2).reduce((sum,n)=>sum+(chargeLength(u,n,lock)>=d-EPS2?6-Math.abs(7-n):0),0);
     return line(v.tag+' · '+d.toFixed(2)+'″','通常 '+odds(null)+'/36　锁定 '+odds(v.id)+'/36')
    }).join('')+small('仅表示距离达标的骰面组合。掷骰后仍需检查路径和接战。');
-  return [body,targets.map(v=>pick(u,'锁定 '+v.tag+' '+v.name+' · 掷 2D6 ＋2',v.id)).join('')+
+  return [body,targets.map(v=>pick(u,'锁定 '+v.tag+' '+squadName(v)+' · 掷 2D6 ＋2',v.id)).join('')+
     btn('passOption','不锁定 · 正常掷冲锋骰','light')]
  }
  if(p.kind==='disrupt'){
   const v=get(p.incoming);
-  return [title(u.tag+' · 每场一次','精神紊乱')+hint(v.tag+' '+v.name+' 宣告从战略预备队入场。掷 1D6，4+ 可阻止该队在本回合入场。不消耗 CP。'),
+  return [title(u.tag+' · 每场一次','精神紊乱')+hint(v.tag+' '+squadName(v)+' 宣告从战略预备队入场。掷 1D6，4+ 可阻止该队在本回合入场。不消耗 CP。'),
    pick(u,'拦截 · 掷 1D6')+btn('passOption','放行，保留次数','light')]
  }
  const [head,desc]=operationInfo(p,u);
  let body=title(armies[G.side]+'　/　'+G.cp[G.side]+' CP',head)+hint(desc),actions='';
  if(p.kind==='intercept')body+=small('显示最近底盘间距，未计绕行。点击支付并掷骰，再选目标。若无法接敌，CP 不退。');
  if(p.kind==='homer'){
-  body=title('开战 · '+u.tag+' '+u.name,head)+hint(desc)+
+  body=title('开战 · '+u.tag+' '+squadName(u),head)+hint(desc)+
    gold(p.point?'预览　'+p.point.map(x=>x.toFixed(1)+'″').join(' / '):'在战场按住拖动，松开预览信标')+
    small('蓝圈 3″ 内至少要有本队一枚底座。每枚底座距敌都要超过 8″。敌军移动结束时进入内圈 1″，信标立即移除。')+
    hint(u.reserve?'本队已在预备队。信标只供本队使用，每战一次。':'本队已部署在场上。只有转入预备队后才能用信标迅速入场。');
   return [body,prime('option-'+u.id+'-0','确认放置　'+u.tag,!homerPoint(p.point))+btn('passOption','本战不放置　'+u.tag,'light')]
  }
  if(p.kind==='triangulate'){
-  body=title(u.tag+' '+u.name+' · 射击阶段开始',head)+hint(desc)+
+  body=title(u.tag+' '+squadName(u)+' · 射击阶段开始',head)+hint(desc)+
    '<div class="stack">'+p.enemies.map(id=>{
     const v=get(id);
-    return pick(u,v.tag+'　'+v.name+'　'+unitGap(u,v).toFixed(1)+'″'+(isSpotted(v)?' · 已标记，不叠加':''),id)
+    return pick(u,v.tag+'　'+squadName(v)+'　'+unitGap(u,v).toFixed(1)+'″'+(isSpotted(v)?' · 已标记，不叠加':''),id)
    }).join('')+'</div>';
   return [body,small('点选上方敌队或棋盘上高亮的目标。标记不消耗 CP 或射击机会。')]
  }
  if(p.kind==='purpose'){
-  body=title('首轮 · 请选择一项使命',u.tag+' '+u.name)+hint(desc)+
+  body=title('首轮 · 请选择一项使命',u.tag+' '+squadName(u))+hint(desc)+
    gold('守卫据点')+small('在所选据点内控制力设为 15，获得不怕痛 5+。离开即暂停，返回重新生效。')+
    '<div class="stack">'+sites.map((z,i)=>vpLocated('s'+i,'守卫',pick(u,letters[i]+' · '+battleSiteName(i),i),u.id)).join('')+'</div>'+
    gold('猎杀敌军')+small('仅对指定敌队重掷失败命中与致伤骰，仍遵守禁重掷限制。')+
    '<div class="stack">'+vowEnemies(u).map(t=>{
-    const button=pick(u,t.tag+'　'+t.name+(t.reserve?' · 预备':''),t.id+sites.length);
+    const button=pick(u,t.tag+'　'+squadName(t)+(t.reserve?' · 预备':''),t.id+sites.length);
     return canSeeUnit(t)?vpLocated('u'+t.id,'猎杀',button,u.id):button
    }).join('')+'</div>';
   return [body,small('悬停查看详情 · 点击直接选定')]
@@ -14888,16 +15402,16 @@ function operationPanel(){
    prime('option-'+u.id+'-4','确认地图上的落点',!!err)+small('或按以下方向自动下车')
  }
  if(['landing','rapid'].includes(p.kind)){
-  body+='<div class="stack">'+ids.map(v=>btn('option-'+v.id+'-0',v.tag+' '+v.name+(deepStrike(v)?' · 深入打击':'')+(p.rapid?hasHomer(v)?' · 传送信标 0 CP':r(v,'迅速入场'):''),v.id===p.pick?'active':'accent')).join('')+'</div>';
+  body+='<div class="stack">'+ids.map(v=>btn('option-'+v.id+'-0',v.tag+' '+squadName(v)+(deepStrike(v)?' · 深入打击':'')+(p.rapid?hasHomer(v)?' · 传送信标 0 CP':r(v,'迅速入场'):''),v.id===p.pick?'active':'accent')).join('')+'</div>';
   if(p.pick!=null){
    const err=landingError(u,p.point,p.scout);
    const routes=tunnelRoutes(u),via=selectedTunnel(u);
    if(via)body+=hint('隧道 '+p.route+' · 全队底座完全位于紫圈内，距敌水平超过 6″。');
    else if(p.member!=null&&p.point){
     const label=p.scout?'己方部署区':deepStrike(u)&&chapterRule('rift',u)?riftHelp:deepStrike(u)?'深入打击 · 距敌须大于 8″':'场边 6″ 内 · 距敌大于 8″';
-    body=gold((p.rapid?'迅速入场　':'')+u.tag+' '+u.name)+small(label)
+    body=gold((p.rapid?'迅速入场　':'')+u.tag+' '+squadName(u))+small(label)
    }else if(tyrActive()&&tyrBridge.tunnel(u))body+=btn('tyrTunnel',tyrBridge.tunnelOn(u)?'✓ 地下隧道 · 超过 6″，不可冲锋':'常规超过 8″ · 切换地下隧道',tyrBridge.tunnelOn(u)?'active':'accent');
-    else if(!p.scout)body+=hint(deepStrike(u)&&chapterRule('rift',u)?riftHelp:deepStrike(u)?'可进敌方部署区，无须贴边。全队每枚底座距敌均须水平超过 8″。':'每枚底座须完全在任一场边 6″ 内，距敌水平超过 8″。'+(entryRound(u)<3?'本轮不可进入对方部署区。':''));
+    else if(!p.scout)body+=hint(deepStrike(u)&&chapterRule('rift',u)?riftHelp:deepStrike(u)?'可进敌方部署区，无须贴边。全队每枚底座距敌均须水平超过 8″。':'每枚底座须完全在任一场边 6″ 内，距敌水平超过 8″。'+(entryRound(u)<3?'本轮不可进入对方部署区。':'可从敌方一侧入场。'));
    if(routes.length)body+='<div class="choiceLine">'+btn('routeTunnel-0','常规入场',via?'compact':'compact active')+
     routes.map((q,i)=>btn('routeTunnel-'+(i+1),'隧道 '+(i+1),p.route===i+1?'compact active':'compact')).join('')+'</div>';
    if(!p.scout&&burrower(u)){
@@ -14930,7 +15444,7 @@ function operationPanel(){
   }
  }else{
   body+='<div class="stack">'+ids.map(v=>{
-   const name=v.tag+' '+v.name;
+   const name=v.tag+' '+squadName(v);
    if(p.kind==='intercept'){
     const flying=p.flyId===v.id&&canFly(v);
     const toggle=canFly(v)?btn('interceptFlight-'+v.id,v.tag+(flying?' ✓ 飞向空中　−2″':' 飞向空中　−2″'),flying?'active':'compact'):'';
@@ -14954,7 +15468,7 @@ function operationPanel(){
    if(p.kind==='board')return pick(v,name+' 搭乘 '+(p.carrier!=null?get(p.carrier).tag:fieldUI()?fieldTransport()?.tag:'S5'));
    if(p.kind==='unload')return p.plans.map(b=>pick(v,name+' · '+(b.combat?'战斗脱离':'偏向')+['东','南','西','北'][b.dir],b.dir)).join('');
    if(p.kind==='dangerRoll')return p.ds.map((n,i)=>n<=2?pick(v,'重掷第 '+(i+1)+' 枚 · '+n+r(v,'指挥重掷'),i):'').join('');
-   if(p.kind==='bomb')return p.enemies.map(i=>pick(v,'投放 → '+get(i).tag+' '+get(i).name,i)).join('');
+   if(p.kind==='bomb')return p.enemies.map(i=>pick(v,'投放 → '+get(i).tag+' '+squadName(get(i)),i)).join('');
    if(p.kind==='ram')return p.enemies.map(i=>pick(v,name+' → '+get(i).tag+r(v,head),i)).join('');
    return pick(v,name+r(v,head,['counter','cyst'].includes(p.kind)?2:1))
   }).join('')+'</div>'
@@ -15093,7 +15607,7 @@ function tacticInfo(k){
  else if(!sentinels(u)||
    !(G.phase==='shoot'||G.phase==='melee'&&strikeSide()&&k===3)||k===3&&u.framed||k===2&&dugIn(u))return;
  const cost=fee(u,name,k===3?2:1);
- const text=k===0?grenadeModels(u,v)[0].code+' 投向 8″ 内可见且未接战的 '+v.tag+' '+v.name+'。掷 6 枚 D6，每个 4+ 造成 1 点致命伤。':
+ const text=k===0?grenadeModels(u,v)[0].code+' 投向 8″ 内可见且未接战的 '+v.tag+' '+squadName(v)+'。掷 6 枚 D6，每个 4+ 造成 1 点致命伤。':
   k===3?'本阶段，本队攻击角色、凶兽或载具单位时，可以重掷致伤骰。系统自动重掷失败的致伤骰。':
   '本射击阶段，本队远程武器获得'+(dugIn(u)?'连击 1 和致命一击。每次暴击额外命中 1 次，原命中自动致伤。':k===1?'致命一击。暴击自动致伤。':'连击 1。每次暴击额外命中 1 次。');
  return {u,v,name,cost,text:text+priceNote(u,name,k===3?2:1)}
@@ -15102,7 +15616,7 @@ function tacticReview(k){
  const t=tacticInfo(k);if(!t)return;
  const {u,v,name,cost,text}=t;
  popup(name+'　·　'+cost+' CP','<div id="tacticReview" data-unit="'+u.id+'" data-target="'+(v?.id??-1)+'" data-choice="'+k+'" data-fee="'+cost+'">'+
-   gold(u.tag+' '+u.name)+hint(text)+para('确认后剩余 '+(G.cp[u.side]-cost)+' CP。本阶段本队不能再使用其他计谋。')+
+   gold(u.tag+' '+squadName(u))+hint(text)+para('确认后剩余 '+(G.cp[u.side]-cost)+' CP。本阶段本队不能再使用其他计谋。')+
    duo(btn('close','取消'),prime('tacticPay-'+k,'确认使用 · '+cost+' CP'))+'</div>')
 }
 function operationsAct(action,id,num){
@@ -15401,7 +15915,7 @@ const deploymentDesk=(()=>{
   }
   [u.x,u.y]=pt;
   if(scoutCandidates(u.side).includes(u)&&!scoutBlock(u)&&!G.scouts.includes(u.id))G.scouts.push(u.id);
-  noteP(armies[u.side]+' · '+u.tag+' '+u.name+' 已部署');confirm(u)
+  noteP(armies[u.side]+' · '+u.tag+' '+squadName(u)+' 已部署');confirm(u)
  }
  function select(u){
   if(!u)return;
@@ -15419,7 +15933,7 @@ const deploymentDesk=(()=>{
    if(G.plan&&u===who()){toast('请先撤销或确认当前预览');return}
    if(!toggleReserve(u))return;
    if(wasPlaced)G.muster.placed=G.muster.placed.filter(i=>i!==u.id);
-   noteP(u.tag+' '+u.name+(u.reserve?' 转入预备队':' 返回待部署队列'));
+   noteP(u.tag+' '+squadName(u)+(u.reserve?' 转入预备队':' 返回待部署队列'));
    if(G.phase==='deploy'&&!waitingFor(G.side).includes(who()))advance(G.side)
   }else if(kind==='scout'&&scoutCandidates(u.side).includes(u)){
    const ids=G.scouts;
@@ -15492,7 +16006,7 @@ const deploymentDesk=(()=>{
    const info=reserveInfo(u),canScout=scout.includes(u);
    const box=(key,name,on,reason='')=>'<label'+' title="'+(reason||(key==='reserve'?'整队暂不部署，取消勾选后须重新放置。':'正式移动前单独行动一次，需在己方部署带内。'))+'"'+(reason?' class="mdOff"':'')+'><input type="checkbox" data-md="'+key+'" data-id="'+u.id+'" aria-label="'+u.tag+' '+name+'"'+(on?' checked':'')+(reason?' disabled':'')+'>'+name+'</label>';
    return '<div class="mdRow" data-md-unit="'+u.id+'" data-placed="'+placed+'" aria-current="'+current+'">'+
-    '<button data-act="musterPick-'+u.id+'"'+(choose?' data-draggable':'')+' title="'+u.name+'">'+icon(u)+'<span><b>'+unitBarLabel(u)+'　'+u.name+'</b><small>'+live(u).length+' 枚 · '+info.cost+' 点'+(deepStrike(u)?' · 深打':'')+'</small></span><em>'+state+'</em></button>'+
+    '<button data-act="musterPick-'+u.id+'"'+(choose?' data-draggable':'')+' title="'+squadName(u)+'">'+icon(u)+'<span><b>'+unitBarLabel(u)+'　'+squadName(u)+'</b><small>'+live(u).length+' 枚 · '+info.cost+' 点'+(deepStrike(u)?' · 深打':'')+'</small></span><em>'+state+'</em></button>'+
     (largeMap?'<div class="mdChecks">'+box('reserve','预备队',u.reserve,info.reason)+
      (canScout?box('scout',u.reserve?'战前入场':'斥候 '+scoutRange(u)+'″',G.scouts.includes(u.id)):'')+'</div>':'')+
     (placed&&canScout&&G.scouts.includes(u.id)&&scoutBlock(u)?'<small class="warn">部署带外，无法斥候</small>':'')+'</div>'
@@ -15518,10 +16032,10 @@ const deploymentDesk=(()=>{
   let body=gold((roll?'拼骰 '+roll.join(' ∶ ')+'　':'')+armies[G.first]+'先手')+tally;
   if(G.muster.blocked!=null)return [body+hint('电脑的部署带空间不足。返回备战可重排编队。'),btn('back','返回备战')];
   if(done)return [body+title('部署核对','双方已完成放置')+hint('仍可在左栏调整预备队和斥候。取消预备后需要放置该队。')+small('已选斥候　'+(G.scouts.map(i=>get(i).tag).join('、')||'无')),prime('deployed','完成部署　→')];
-  if(automatic())return [body+title(commanderLabel(s),'正在部署 '+u.tag)+hint(u.name),btn('pause',paused?'继续部署':'暂停电脑')];
+  if(automatic())return [body+title(commanderLabel(s),'正在部署 '+u.tag)+hint(squadName(u)),btn('pause',paused?'继续部署':'暂停电脑')];
   const next=waitingFor(1-s).length?1-s:s;
-  body+=title(commanderLabel(s)+'　·　第 '+(G.muster.placed.length+1)+' 次放置',unitBarLabel(u)+'　'+u.name)+
-   '<div class="mdBanner">'+icon(u)+small(live(u).length+' 枚 · '+reserveInfo(u).cost+' 点<br>'+((u.infil||unitKind(u)===2||hasPerk(u,'黑翼帷幕'))?'可渗透部署，须距敌方部署区超过 8″':'底座须完全位于己方部署区'))+'</div>';
+  body+=title(commanderLabel(s)+'　·　第 '+(G.muster.placed.length+1)+' 次放置',unitBarLabel(u)+'　'+squadName(u))+
+   '<div class="mdBanner">'+icon(u)+small(live(u).length+' 枚 · '+reserveInfo(u).cost+' 点<br>'+((u.infil||unitKind(u)===2||hasPerk(u,'黑翼帷幕'))?'可渗透部署，距敌方部署区和所有敌方模型均须超过 8″':'底座须完全位于己方部署区'))+'</div>';
   if(!G.plan)return [body+hint('从左栏选一队，点击地图预览落点，也可以把队伍直接拖到场上。')+small('确认后交给'+armies[next]+'部署。'),prime('recommend','预览推荐落点')+btn('deployed','完成部署 · 尚有 '+(waitingFor(0).length+waitingFor(1).length)+' 队','',true)];
   const edit=movePanel(u);return [body+edit[0],edit[1]]
  }
@@ -15550,7 +16064,7 @@ const deploymentDesk=(()=>{
    hand.moved=true;rail.setPointerCapture(e.pointerId);
    chooseUnit(hand.id);rail.classList.add('mdDragging');
    hand.ghost=document.body.appendChild(document.createElement('div'));
-   hand.ghost.className='mdGhost';hand.ghost.textContent=who().tag+' '+who().name
+   hand.ghost.className='mdGhost';hand.ghost.textContent=who().tag+' '+squadName(who())
   }
   const p=point(e),g=hand.ghost;
   g.hidden=!!p;g.style.transform='translate('+(e.clientX+10)+'px,'+(e.clientY+12)+'px)';
@@ -15603,7 +16117,7 @@ function storeGame(){
 }
 function schedule(){
  clearTimeout(timerAI);
- if(aiBusy()&&!rolling&&!paused&&!sheet.open)timerAI=setTimeout(()=>{if(!aiBusy()||sheet.open||paused)return;if(deploymentDesk.automatic())deploymentDesk.computer();else aiStep();commit()},fast?65:G.pending?400:680)
+ if(aiBusy()&&!rolling&&!paused&&!sheet.open&&!battleSound.dialog.open)timerAI=setTimeout(()=>{if(!aiBusy()||sheet.open||battleSound.dialog.open||paused)return;if(deploymentDesk.automatic())deploymentDesk.computer();else aiStep();commit()},fast?65:G.pending?400:680)
 }
 function commit(){
  finishIfEliminated(()=>{if(G.pending)fxStage.sync()});
@@ -15731,7 +16245,7 @@ function reviewScouts(side){
  const missing=roster.filter(u=>!picked(u)&&!scoutBlock(u)&&eligible.some(v=>v.side===u.side&&v!==u&&(!v.reserve||picked(v))));
  const blocked=roster.filter(u=>picked(u)&&scoutBlock(u));
  if(!missing.length&&!blocked.length)return false;
- const rows=eligible.map(u=>line(u.tag+' '+u.name+'　'+scoutRange(u)+'″',u.reserve?(picked(u)?'✓ 战前入场':'留在预备队'):scoutBlock(u)||(picked(u)?'✓ 已启用':'未启用'))).join('');
+ const rows=eligible.map(u=>line(u.tag+' '+squadName(u)+'　'+scoutRange(u)+'″',u.reserve?(picked(u)?'✓ 战前入场':'留在预备队'):scoutBlock(u)||(picked(u)?'✓ 已启用':'未启用'))).join('');
  const explain=blocked.length?hint('斥候移动要求所有底座都在己方部署区内。可以返回调整部署，或保留渗透位置并放弃该队的斥候移动。'):'';
  popup('确认战前斥候',rows+explain+(missing.length?prime('scoutAll','启用全部可移动队伍　·　另有 '+missing.length+' 队'):'')+
   duo(btn('close','返回调整'),btn('scoutKeep','按当前选择继续')));
@@ -15770,6 +16284,11 @@ function actP(cmd,source){
  const [action,id,num]=cmd.split('-'),k=Number(id);
  if(action==='skipRoll'){hideNow();return}
  if(rolling)return;
+ if(['plus','minus','fit'].includes(action)){
+  const n=action==='fit'?1:zoom+(action==='plus'?.25:-.25);
+  if(landingPrompt()&&!landingPrompt().point&&!arrivalShot){setZoom(n);return}
+  if(followArrival(n))return
+ }else if(!['grid','ruler','records','help','close','land','fx','pause','pace'].includes(action))releaseArrival();
  if(action==='zoneLocate'){priorityMap.locate(id,false,source?.closest("[data-zone-row]"));return}
  if(['ms','msDone','msStay','msUndo'].includes(action)){
   if(!drag&&ms('click',action,k,true)){if(reactionPiece())ruler=false;else $('feedback').hidden=true;commit()}
@@ -15836,7 +16355,7 @@ function actP(cmd,source){
   if(action==='observerPick'){if(observerTarget(get(k)))selectUnit(k);return}
   if(action==='observerReserve'&&!G.plan&&observerTarget(who())){
    const u=who();
-   popup(get(G.redeploy.source).perkName+' · 转入战略预备队',para(unitBarLabel(u)+' '+u.name+' 将整队离场，使用 1 个名额。此次转入不受备战时的 '+manual.cap/2+' 点上限限制。')+para('转入后预备队共 '+(reserveCost(u.side)+priceOf(u)+cargo(u).reduce((n,v)=>n+priceOf(v),0))+' 点。入场仍按预备队规则执行。')+
+   popup(get(G.redeploy.source).perkName+' · 转入战略预备队',para(unitBarLabel(u)+' '+squadName(u)+' 将整队离场，使用 1 个名额。此次转入不受备战时的 '+manual.cap/2+' 点上限限制。')+para('转入后预备队共 '+(reserveCost(u.side)+priceOf(u)+cargo(u).reduce((n,v)=>n+priceOf(v),0))+' 点。入场仍按预备队规则执行。')+
     duo(btn('close','取消'),prime('observerConfirm-'+u.id,'确认转入')));return
   }
   if(action==='observerConfirm'&&!G.plan&&sheet.open&&k===G.sel){
@@ -15904,6 +16423,7 @@ function actP(cmd,source){
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-act],[data-do]');if(b&&!b.disabled)actP(b.dataset.act||b.dataset.do,b)});
 sheet.addEventListener('close',schedule);
+battleSound.dialog.addEventListener('close',schedule);
 $('upload').onchange=async e=>{
  const f=e.target.files[0],code=manualID;e.target.value='';if(!f)return;
  try{
@@ -16027,6 +16547,7 @@ field.addEventListener('pointerdown',e=>{
 },true);
 field.addEventListener('pointerdown',e=>{
  if(e.button!==0||rolling||drag)return;
+ releaseArrival();
  let el=e.target.closest('[data-unit]'),id=el?+el.dataset.unit:null,m=el?.getAttribute('data-model');
  const p=fromEvent(e),drop=boardDrop(e.target,id);
  if(drop){
@@ -16104,7 +16625,14 @@ field.addEventListener('pointerup',e=>{
 function stopDrag(){if(drag?.measure){finishFreeRuler();return}const d=drag;drag=null;if(d?.drop){field.classList.remove('movingDrop');drawP()}else if(d?.remembered){undoDraft();render()}else if(d?.anchor)drawP()}
 for(const type of ['pointercancel','lostpointercapture'])field.addEventListener(type,e=>{if(e.pointerId===drag?.pid)stopDrag()});
 field.addEventListener('contextmenu',e=>{if(drag?.drop||drag?.measure){e.preventDefault();stopDrag();return}if(reactionPiece()){e.preventDefault();if(!drag)actP('msUndo');return}if(G.hand&&!drag){e.preventDefault();handUndo();commit();return}if(movable()&&G.plan&&!drag){e.preventDefault();undoDraft();commit()}});
-field.addEventListener('wheel',e=>{e.preventDefault();if(drag)return;wheelingUntil=performance.now()+160;const p=xy(fromEvent(e)),factor=e.deltaY<0?.25:-.25;view=view.map((v,i)=>v+(p[i]-v)*(1-zoom/clampP(zoom+factor,1,2.75)));setZoom(zoom+factor)},{passive:false});
+field.addEventListener('wheel',e=>{
+ e.preventDefault();if(drag)return;
+ const n=clampP(zoom+(e.deltaY<0?.25:-.25),1,2.75);
+ if((arrivalShot||landingPrompt()?.point)&&followArrival(n))return;
+ wheelingUntil=performance.now()+160;
+ const p=xy(fromEvent(e));
+ view=view.map((v,i)=>v+(p[i]-v)*(1-zoom/n));setZoom(n)
+},{passive:false});
 window.addEventListener('keydown',e=>{if(choosing||sheet.open)return;if(drag&&e.key==='Escape'){stopDrag();return}if(e.code==='KeyM'){keyM=true;drawP()}if(e.key==='Escape'&&G.plan){clearDraft();commit()}});
 window.addEventListener('keydown',e=>{
  if(!choosing&&!sheet.open&&!drag&&reactionPiece()&&(e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){
@@ -16242,4 +16770,4 @@ if(!choosing&&largeMap){
  new MutationObserver(guide).observe(panel,{childList:true});guide()
 }
 
-</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71eed154a2eaa93',t:'MTc5ODYxMTQ5NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71eed154a2eaa93',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
+</script></body></html>
