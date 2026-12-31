@@ -1,18 +1,11 @@
 {
-  "date": "2026-12-31",
-  "time": "01:00:01",
-  "at": "2026-12-30T17:00:01.772Z",
+  "date": "2027-01-01",
+  "time": "01:00:02",
+  "at": "2026-12-31T17:00:02.157Z",
   "site": "https://hsbbdhdn.github.io/",
   "repo": "hsbbdhdn/hsbbdhdn.github.io",
   "branch": "main",
   "healthy": true,
   "checkedFiles": 8,
-  "syncedFiles": [
-    "academy.html",
-    "army.html",
-    "battle.html",
-    "expansion.js",
-    "index.html",
-    "training.html"
-  ]
+  "syncedFiles": []
 }
