@@ -889,6 +889,14 @@ body[data-force] #tokenWorkshop :is(.squadHead,small){color:var(--soft)}
 
 #desk{width:min(1660px,98vw);max-width:none;max-height:98dvh;padding:12px;background:#0c201f;border-color:#476f62}
 #desk .deskGrid{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:12px;margin-top:10px}
+#desk [data-view-guide]{font-size:13px;color:#bce4dd}
+#desk>.line:first-child{display:grid;grid-template-columns:minmax(0,1fr) min(705px,53vw);align-items:center}
+#desk .compact:has([data-view-toggle]){flex-wrap:wrap;justify-content:end}
+#desk [data-view-guide]{display:inline-block;min-width:235px;text-align:center}
+#desk #boardClip{height:79dvh;grid-template-rows:minmax(0,1fr)}
+@media(max-width:1340px){#desk>.line:first-child{display:block}#desk .compact:has([data-view-toggle]){justify-content:start}#desk>.line:first-child small{display:none}}
+#desk .deskGrid [data-camera-world] text{pointer-events:none}
+#desk .deskGrid [data-camera-world] [data-piece] text{transform-origin:center;transform-box:fill-box;rotate:var(--read-angle)}
 #boardClip{overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);background:#041513;max-height:79dvh;min-height:280px;scrollbar-color:#4b766c transparent}
 #boardClip svg{display:block;touch-action:none;user-select:none}#boardClip [data-piece]{cursor:grab}
 #tableTools{overflow:auto;max-height:79dvh;scrollbar-color:#4b766c transparent}
@@ -1443,7 +1451,7 @@ for(const m of officialLayouts)m.objectiveAreas=locateObjectiveAreas(m);
 // Release identity belongs to battle progress only. Library and lesson data
 // keep their own independent formats. Never patch an old record in place.
 const battleSnapshot=(()=>{
- const release='v21-20dd747edeea07f83f30';
+ const release='v22-8dd9740ad05e40790a98';
  const warning='存档与当前版本不兼容，建议删除';
  const deskRoot='W11-open-table-v1', deskKey=deskRoot+'@'+release;
  const isDesk=k=>k===deskRoot||/^W11-open-table-v1@v\d+-[0-9a-f]{20}(?:\.\d+)?$/.test(k);
@@ -5834,6 +5842,59 @@ const expandedSheet=(()=>{
  }
 })();
 
+// Camera-only state. Neither the engine's selected actor nor any position,
+// facing, save field or random sequence belongs here.
+const boardCamera=(()=>{
+ let quarter=0,free=false;
+ const delta=(x,y,turn=quarter)=>[[x,y],[y,-x],[-x,-y],[-y,x]][(4+turn)%4];
+ const angle=()=>quarter*90;
+ const inverse=()=>quarter?' rotate(-'+angle()+')':'';
+ const tools=()=>'<button type="button" data-view-toggle aria-pressed="false" title="Esc 取消选中，Q 逆时针、E 顺时针各转 90°">取消选中</button><span data-view-guide title="每次 90°，同键两次转 180°">Q ↶ E ↷</span>';
+ function sync(svg,disabled=false){
+  if(!svg)return;
+  svg.dataset.mapAngle=angle();svg.dataset.mapFree=free;
+  const b=document.querySelector('[data-view-toggle]'),hint=document.querySelector('[data-view-guide]');
+  if(b){
+   b.disabled=!!disabled;b.setAttribute('aria-pressed',String(free));
+   b.textContent=free?'恢复操作':'取消选中';
+   b.title=disabled?'请先完成或取消当前操作':free?'点棋子或按 Esc 恢复操作':'Esc 取消选中，Q 逆时针、E 顺时针各转 90°';
+   hint.textContent=free?'已选中地图 · Q 逆时针 / E 顺时针 · '+angle()+'°':'点空地选地图'+(quarter?' · '+angle()+'°':'');
+   hint.setAttribute('aria-label','Q 逆时针，E 顺时针。当前视角 '+angle()+' 度')
+  }
+ }
+ function bind(active,locked,paint,cancel=()=>false){
+  const toggle=()=>{free=!free;paint()};
+  document.addEventListener('click',e=>{
+   if(!e.target.closest('[data-view-toggle]')||!active()||locked())return;
+   toggle()
+  });
+  window.addEventListener('keydown',e=>{
+   if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||
+     e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role="textbox"],[contenteditable]'))return;
+   const dir=e.code==='KeyQ'?-1:e.code==='KeyE'?1:0;
+   if((!dir&&e.key!=='Escape')||!active()||(dir&&!free))return;
+   if(!dir&&!e.repeat&&cancel()){e.preventDefault();e.stopImmediatePropagation();return}
+   if(locked())return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(e.repeat)return;
+   if(dir){quarter=(quarter+dir+4)%4;paint()}else toggle()
+  },true)
+ }
+ // For fixed-size boards the world group is inside a swapped SVG viewport.
+ function group(svg,w,h){
+  const [width,height]=quarter%2?[h,w]:[w,h];
+  svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  const g=document.createElementNS(svg.namespaceURI,'g');
+  g.setAttribute('data-camera-world','');
+  g.setAttribute('transform','translate('+width/2+' '+height/2+') rotate('+angle()+') translate('+-w/2+' '+-h/2+')');
+  while(svg.firstChild)g.appendChild(svg.firstChild);
+  svg.appendChild(g);sync(svg);
+  return g
+ }
+ return {bind,tools,sync,group,delta,inverse,angle,get odd(){return quarter%2===1},get free(){return free},
+  select(){free=true},resume(){free=false},reset(){quarter=0;free=false}}
+})();
+
 // Free table for all roster entries. The referee owns movement, dice and damage decisions.
 let tableKey=battleSnapshot.deskKey;
 // Object insertion order differs between a template and an imported draft.
@@ -5882,8 +5943,29 @@ function assembleTokens(){
  }
  return ts
 }
+let tablePlace=false;
+function deskActive(){
+ return $('desk').open&&!document.querySelector('dialog[open]:not(#desk)')
+}
+function tableCamera(){
+ const clip=$('boardClip'),old=clip.getBoundingClientRect();
+ tableRepaintAt(old.left+clip.clientWidth/2,old.top+clip.clientHeight/2)
+}
+function tableRepaintAt(x,y){
+ const anchor=boardPoint({clientX:x,clientY:y});
+ paintTable(true);
+ const world=$('freeMap').querySelector('[data-camera-world]'),clip=$('boardClip');
+ const q=new DOMPoint(anchor.x*20,anchor.y*20).matrixTransform(world.getScreenCTM());
+ clip.scrollLeft+=q.x-x;clip.scrollTop+=q.y-y
+}
+boardCamera.bind(deskActive,()=>tableDrag||tableMeasure||tablePlace,tableCamera,()=>{
+ if(tableDrag){tableDrag=null;paintTable(true);return true}
+ if(!tableMeasure&&!tablePlace)return false;
+ tableMeasure=tablePlace=false;paintTable(true);return true
+});
 function freshTable(){
- tableState={round:1,turn:0,score:[0,0],cp:[0,0],rolls:[],last:'点一枚棋子，拖动或点空地落子。',models:tabletop.map(t=>({x:t.x,y:t.y,w:t.v.stat?.[3]||1,angle:0,zone:t.ready?'board':'tray'}))};
+ boardCamera.reset();tablePlace=false;
+ tableState={round:1,turn:0,score:[0,0],cp:[0,0],rolls:[],last:'拖动棋子，或按「点选落点」再放置。普通点击空地选中地图。',models:tabletop.map(t=>({x:t.x,y:t.y,w:t.v.stat?.[3]||1,angle:0,zone:t.ready?'board':'tray'}))};
  tableFocus=0;tableUndo=[];tableZoom=1;tableWhole=false;tableDrag=null;tableMeasure=false
 }
 function openTable(){
@@ -5897,7 +5979,7 @@ function openTable(){
    if(battleSnapshot.current(saved)&&sameTable(saved,signature)&&saved.state.models.length===tabletop.length&&saved.state.models.every(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.w)&&Number.isFinite(m.angle)&&['tray','lost','board'].includes(m.zone))&&saved.state.rolls.every(Number.isInteger)&&[0,1].includes(saved.state.turn)&&[...saved.state.cp,...saved.state.score,saved.state.round].every(Number.isInteger))tableState=saved.state
   }catch{}
  }
- $('desk').innerHTML='<div class="line"><div><h2>手动推演　/　60 × 44″</h2><small>自由摆位。双方回合结束后自动计分，按在场模型的基础控制力判定。移动、接战、装备和伤害由玩家操作。虚线棋子仅作定位。首次摆位超出部署区的单位放在待放区。</small></div><div class="compact">'+tool('undo','撤销')+tool('out','−')+tool('fit','全图')+tool('in','＋')+tool('reset','重摆')+tool('close','返回建军')+'</div></div><div class="deskGrid"><div id="boardClip"><svg id="freeMap" viewBox="0 0 1200 880"></svg></div><div id="tableTools"></div></div>';
+ $('desk').innerHTML='<div class="line"><div><h2>手动推演　/　60 × 44″</h2><small>每轮末按基础控制力自动计分，其余手动操作。虚线棋子仅作定位。放不下的队伍进入待放区。</small></div><div class="compact">'+boardCamera.tools()+tool('place','点选落点')+tool('undo','撤销')+tool('out','−')+tool('fit','全图')+tool('in','＋')+tool('reset','重摆')+tool('close','返回建军')+'</div></div><div class="deskGrid"><div id="boardClip"><svg id="freeMap" viewBox="0 0 1200 880"></svg></div><div id="tableTools"></div></div>';
  $('desk').showModal();paintTable();
  try{
   for(let i=0;i<localStorage.length;i++){
@@ -5914,8 +5996,8 @@ function openTable(){
   if(e.ctrlKey||!e.deltaY||tableDrag)return;
   e.preventDefault();
   const i=e.target.closest('[data-piece]')?.dataset.piece;
-  if(i==null||tableMeasure){
-   tableZoom=Math.max(1,Math.min(4,tableZoom+(e.deltaY>0?-.25:.25)));paintTable();return
+  if(i==null||tableMeasure||boardCamera.free){
+   tableZoom=Math.max(1,Math.min(4,tableZoom+(e.deltaY>0?-.25:.25)));tableRepaintAt(e.clientX,e.clientY);return
   }
   tableFocus=+i;
   const t=tabletop[tableFocus],delta=e.deltaY<0?-15:15;
@@ -5941,15 +6023,18 @@ function openTable(){
    const length=Math.hypot(m.x-b.x,m.y-b.y),a=tabletop[tableFocus],z=tabletop[id],edges=z!=null;
    tableState.last='中心距离 '+length.toFixed(2)+'″'+(edges?'　底座边距 '+tableEdge(a,m,z,b).toFixed(2)+'″':'');
    tableMeasure=false;paintTable();
-   map.insertAdjacentHTML('beforeend','<path d="M'+m.x*20+' '+m.y*20+' L'+b.x*20+' '+b.y*20+'" stroke="#ffe6a0" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>');return
+   map.querySelector('[data-camera-world]').insertAdjacentHTML('beforeend','<path d="M'+m.x*20+' '+m.y*20+' L'+b.x*20+' '+b.y*20+'" stroke="#ffe6a0" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>');return
   }
-  if(id!=null)tableFocus=id;
+  if(id!=null){boardCamera.resume();tablePlace=false;tableFocus=id}
   const pt=tableState.models[tableFocus];map.setPointerCapture(e.pointerId);
-  tableDrag={id,start:q,pid:e.pointerId,offset:id==null?{x:0,y:0}:{x:pt.x-q.x,y:pt.y-q.y}};
+  tableDrag={id,x:e.clientX,y:e.clientY,scroll:[$('boardClip').scrollLeft,$('boardClip').scrollTop],start:q,pid:e.pointerId,offset:id==null?{x:0,y:0}:{x:pt.x-q.x,y:pt.y-q.y}};
  };
  map.onpointermove=e=>{
   if(!tableDrag||e.pointerId!==tableDrag.pid)return;
   const q=boardPoint(e),t=tableDrag;
+  if(t.id==null&&!tablePlace&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>4){
+   t.pan=true;$('boardClip').scrollTo(t.scroll[0]+t.x-e.clientX,t.scroll[1]+t.y-e.clientY)
+  }
   if(t.id!=null&&Math.hypot(q.x-t.start.x,q.y-t.start.y)>.08){
    const g=map.querySelector('[data-piece="'+t.id+'"]');
    if(g)g.setAttribute('transform','translate('+(q.x+t.offset.x)*20+' '+(q.y+t.offset.y)*20+')')
@@ -5958,11 +6043,14 @@ function openTable(){
  map.onpointercancel=()=>{tableDrag=null;paintTable()};
  map.onpointerup=e=>{
   const d=tableDrag;if(!d||d.pid!==e.pointerId)return;tableDrag=null;
+  if(d.pan)return;
+  if(d.id==null&&!tablePlace){boardCamera.select();paintTable(true);return}
+  tablePlace=false;
   const q=boardPoint(e);if(d.id==null||Math.hypot(q.x-d.start.x,q.y-d.start.y)>.08)placeToken(q.x+d.offset.x,q.y+d.offset.y);
   paintTable()
  }
 }
-function boardPoint(e){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('freeMap').getScreenCTM().inverse());return {x:q.x/20,y:q.y/20}}
+function boardPoint(e){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('freeMap').querySelector('[data-camera-world]').getScreenCTM().inverse());return {x:q.x/20,y:q.y/20}}
 function tool(id,name,cls=''){return '<button type="button" data-table="'+id+'" class="'+cls+'">'+name+'</button>'}
 function tableExtent(t,angle,x,y){
  const rad=angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
@@ -6017,30 +6105,44 @@ function tableNext(b){
  b.last='第 '+b.round+' 轮　'+flags.map((s,i)=>(s||'无')+' ＋'+pts[i]).join('　/　');
  b.round++
 }
-function paintTable(){
+function paintTable(cameraOnly=false){
  const b=tableState,ms=b.models,t=tabletop[tableFocus],m=ms[tableFocus],map=$('freeMap'),g=t.g;
  const points=freeSites,{flags,owners}=tableControl(b);
- map.style.width='min('+(100*tableZoom)+'%, '+(107*tableZoom)+'dvh)';map.style.margin='auto';
+ map.style.width='min('+(100*tableZoom)+'%, '+(tableZoom*(boardCamera.odd?57.7:107))+'dvh)';map.style.margin='auto';map.style.setProperty('--read-angle',-boardCamera.angle()+'deg');
  map.innerHTML='<defs>'+tokenSkins.clips('deskSkin')+'<pattern id="inch" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#366258" stroke-width=".9"/></pattern></defs><rect width="1200" height="880" fill="#13362f"/><rect width="320" height="880" fill="#164862" opacity=".48"/><rect x="880" width="320" height="880" fill="#463859" opacity=".48"/><rect width="1200" height="880" fill="url(#inch)"/><path d="M320 0V880 M880 0V880" stroke="#c09e65" stroke-dasharray="8 7"/>'+
- points.map(([x,y],i)=>'<g transform="translate('+x*20+' '+y*20+')"><title>控制力　'+owners[i].oc.join(' 比 ')+'</title><circle r="'+(20*Volley.markerRadius)+'" stroke="'+(owners[i].winner<0?'#7cbbb0':tokenColor(owners[i].winner))+'" stroke-dasharray="6 4" fill="#5da89e13"/><text text-anchor="middle" y="6" font-size="16" fill="#addcd5">'+'ABCDE'[i]+'</text></g>').join('')+
+ points.map(([x,y],i)=>'<g transform="translate('+x*20+' '+y*20+')'+boardCamera.inverse()+'"><title>控制力　'+owners[i].oc.join(' 比 ')+'</title><circle r="'+(20*Volley.markerRadius)+'" stroke="'+(owners[i].winner<0?'#7cbbb0':tokenColor(owners[i].winner))+'" stroke-dasharray="6 4" fill="#5da89e13"/><text text-anchor="middle" y="6" font-size="16" fill="#addcd5">'+'ABCDE'[i]+'</text></g>').join('')+
  tabletop.map((z,i)=>{
   const a=ms[i];if(a.zone!=='board')return '';
-  const c=tokenColor(z.s),sel=i===tableFocus,url=tokenSkins.url(tokenSkins.slot(z.s,z.v.en,z.i,armySkins.loadout(z.v,z.r)[z.i],z.r.faces));
-  return '<g data-piece="'+i+'" transform="translate('+a.x*20+' '+a.y*20+')"><title>'+z.code+' '+z.v.name+'　'+baseName(z.v,z.r)+'</title>'+(z.framed?'<polygon points="'+tokenSkins.hull.map(([x,y])=>[x*z.rx*20,y*z.ry*20].join(',')).join(' ')+'"':'<ellipse rx="'+z.rx*20+'" ry="'+z.ry*20+'"')+' transform="rotate('+a.angle+')" stroke="'+(sel?'#ffcd76':c)+'" stroke-width="'+(sel?3:1.4)+'" '+(z.v.mm||z.framed?'':'stroke-dasharray="4 2"')+' fill="'+(sel?'#826532':z.g===g?'#27596b':'#081e2b')+'"/>'+(url?'<g transform="rotate('+a.angle+')">'+tokenSkins.image(url,z.rx*18,z.ry*18,z.framed,'deskSkin')+'</g>':'')+'<path transform="rotate('+a.angle+')" d="M'+(z.rx*20-6)+' -3l4 3 -4 3" fill="none" stroke="#ffe2a3" stroke-width="2"/><text text-anchor="middle" font-family="Consolas" stroke="#07181a" stroke-width="2" paint-order="stroke" y="4" font-size="12" font-weight="700" fill="'+c+'">'+(z.i+1)+'</text>'+(z.i===0||sel?'<text y="'+(-z.ry*20-4)+'" text-anchor="middle" fill="'+c+'" font-size="12" stroke="#07181a" stroke-width="3" paint-order="stroke" pointer-events="none">'+z.g+'</text>':'')+'</g>'
+  const c=tokenColor(z.s),sel=!boardCamera.free&&i===tableFocus,url=tokenSkins.url(tokenSkins.slot(z.s,z.v.en,z.i,armySkins.loadout(z.v,z.r)[z.i],z.r.faces));
+  return '<g data-piece="'+i+'" transform="translate('+a.x*20+' '+a.y*20+')"><title>'+z.code+' '+z.v.name+'　'+baseName(z.v,z.r)+'</title>'+(z.framed?'<polygon points="'+tokenSkins.hull.map(([x,y])=>[x*z.rx*20,y*z.ry*20].join(',')).join(' ')+'"':'<ellipse rx="'+z.rx*20+'" ry="'+z.ry*20+'"')+' transform="rotate('+a.angle+')" stroke="'+(sel?'#ffcd76':c)+'" stroke-width="'+(sel?3:1.4)+'" '+(z.v.mm||z.framed?'':'stroke-dasharray="4 2"')+' fill="'+(sel?'#826532':!boardCamera.free&&z.g===g?'#27596b':'#081e2b')+'"/>'+(url?'<g transform="rotate('+a.angle+')">'+tokenSkins.image(url,z.rx*18,z.ry*18,z.framed,'deskSkin')+'</g>':'')+'<path transform="rotate('+a.angle+')" d="M'+(z.rx*20-6)+' -3l4 3 -4 3" fill="none" stroke="#ffe2a3" stroke-width="2"/><text text-anchor="middle" font-family="Consolas" stroke="#07181a" stroke-width="2" paint-order="stroke" y="4" font-size="12" font-weight="700" fill="'+c+'">'+(z.i+1)+'</text>'+(z.i===0||sel?'<text y="'+(-z.ry*20-4)+'" text-anchor="middle" fill="'+c+'" font-size="12" stroke="#07181a" stroke-width="3" paint-order="stroke" pointer-events="none">'+z.g+'</text>':'')+'</g>'
  }).join('');
+ boardCamera.group(map,1200,880);
+ boardCamera.sync(map,tableMeasure||tablePlace);
+ const place=$('desk').querySelector('[data-table="place"]');
+ place.disabled=boardCamera.free||tableMeasure;place.textContent=tablePlace?'取消点选':'点选落点';
+ if(tablePlace)$('desk').querySelector('[data-view-guide]').textContent='点地图放置 · Esc 取消';
  const group=tabletop.map((z,i)=>({z,i})).filter(k=>k.z.g===g);
  const code=s=>s?'T':'S';
  $('tableTools').innerHTML='<div class="line"><h3>第 '+b.round+' 轮 · '+armyTitle(b.turn)+'</h3>'+tool('turn','交接回合')+'</div>'+
  sides.map(s=>'<div class="compact"><b class="name'+code(s)+'">'+code(s)+'</b> CP '+tool('cp'+s+'-','−')+b.cp[s]+tool('cp'+s+'+','＋')+'　累计 '+b.score[s]+' 分　控制 '+(flags[s]||'无')+'</div>').join('')+
  '<small>自由推演 · 五个目标参考 EC09 的位置。每轮末每个受控目标得 2 分，平手无人控制。</small><div class="inner"><div class="gold">'+esc(b.last)+'</div><small>每格 1″　·　'+Math.round(100*tableZoom)+'%　·　'+ms.filter(a=>a.zone==='tray').length+' 枚待放</small></div>'+
- '<select id="pickUnit" aria-label="推演单位">'+tabletop.map((z,i)=>z.i?'':opt(i,z.g+' '+z.v.name+' ×'+z.r.n,z.g===g)).join('')+'</select>'+
+ '<select id="pickUnit" aria-label="推演单位">'+tabletop.map((z,i)=>z.i?'':opt(i,z.g+' '+z.v.name+' ×'+z.r.n,!boardCamera.free&&z.g===g)).join('')+'</select>'+
  '<div class="compact">'+tool('one','单兵',!tableWhole?'pick':'')+tool('all','整队',tableWhole?'pick':'')+tool('rule',tableMeasure?'点目标':'量距',tableMeasure?'pick':'')+'<small>棋子上滚轮转向，空地缩放</small>'+'</div>'+
  '<h3>'+t.code+'　'+baseName(t.v,t.r)+'</h3><small>'+esc(fitSummary(t.v,t.r))+'</small><small>'+esc(t.r.note)+'</small><div class="unitList">'+group.map(({z,i})=>tool('piece'+i,z.code+'　'+(ms[i].zone==='board'?'在场':ms[i].zone==='tray'?'待放':'离场')+'　'+(t.v.stat?'余 '+ms[i].w+' 伤':'耐伤手记 '+ms[i].w),i===tableFocus?'pick':'')).join('')+'</div>'+
  '<div class="compact">'+tool('loss','− 1 伤')+tool('heal','＋ 1 伤')+tool('lost','移除')+tool('tray','放回待放区')+'</div>'+
  '<details><summary>参考属性及配装</summary>'+unitDetails(t.v)+'</details>'+
  '<div class="compact"><small>'+armyTitle(t.s)+'掷骰</small>'+[1,2,5,10].map(n=>tool('die'+n,n+'D6')).join('')+'</div><div class="dice" aria-live="polite">'+b.rolls.map(n=>factionDice.result(n,b.rollSide??b.turn)).join('')+'</div><small>耐伤待核的棋子以 1 开始，可手动调整。点待放或离场的编号后点地图可复位。重开相同军表恢复上次推演。</small>';
  const active=$('tableTools').querySelector('.unitList .pick');if(active)active.parentElement.scrollTop=active.offsetTop-active.parentElement.offsetTop-42;
- $('pickUnit').onchange=e=>{tableFocus=+e.target.value;tableMeasure=false;paintTable()};
+ if(boardCamera.free){
+  const picker=$('pickUnit'),info=document.createElement('p');
+  info.textContent='已选中地图 · Q 逆时针 / E 顺时针。点棋子或按 Esc 恢复单位操作。';
+  info.className='inner';
+  while(picker.nextElementSibling)picker.nextElementSibling.remove();
+  picker.before(info);
+  picker.prepend(new Option('选择单位…','',true,true));picker.options[0].disabled=true
+ }
+ $('pickUnit').onchange=e=>{boardCamera.resume();tableFocus=+e.target.value;tableMeasure=false;tablePlace=tableState.models[tableFocus].zone!=='board';paintTable()};
+ if(cameraOnly)return;
  try{
   const raw=localStorage.getItem(tableKey);
   if(raw!=null){
@@ -6054,7 +6156,10 @@ tokenSkins.subscribe(()=>{if(tableState&&$('desk').open)paintTable()});
 $('desk').addEventListener('click',e=>{
  const k=e.target.closest('[data-table]')?.dataset.table;if(!k)return;
  const b=tableState,t=tabletop[tableFocus],m=b.models[tableFocus];
- if(k==='close')return $('desk').close();
+ if(k==='close'){tableDrag=null;tablePlace=tableMeasure=false;return $('desk').close()}
+ if(k==='place'){tablePlace=!tablePlace;paintTable(true);return}
+ if(k.startsWith('piece')){boardCamera.resume();tablePlace=b.models[+k.slice(5)].zone!=='board'}
+ else if(!['in','out','fit'].includes(k))tablePlace=false;
  if(k==='reset'){if(!confirm('重新摆放所有棋子并清空本次得分？'))return;freshTable()}
  else if(k==='undo'){if(tableUndo.length)tableState=JSON.parse(tableUndo.pop())}
  else if(k==='in'||k==='out'||k==='fit')tableZoom=k==='fit'?1:Math.max(1,Math.min(4,tableZoom+(k==='in'?.5:-.5)));
