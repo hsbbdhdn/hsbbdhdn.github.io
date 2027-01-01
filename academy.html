@@ -198,6 +198,10 @@ article{padding:11px 0;border-bottom:1px dashed var(--edge)}article .receipt{bor
  :is(.fdDie,.roller .cubeSpot):is(.critical,.invSave)::before{animation:fdSpark .46s ease-out backwards}
  .roller .cubeSpot:is(.critical,.invSave)::before{animation-delay:calc(var(--wait) + .74s)}
 }
+.autoDie{display:inline-flex;align-items:center;flex-direction:column;gap:4px;padding:5px 4px 3px;border:1px solid #cfad6777;border-radius:6px;background:#5b461d42}
+.autoDie b,.autoRoll,.autoResult{color:#ffda99;font-weight:700;font-size:13px;line-height:1.4;white-space:nowrap}
+.autoResult{margin:3px 0 6px}
+.autoRoll{display:block;margin-top:3px;letter-spacing:normal}
 
 .manualWeaponAudio{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 .manualWeaponAudio button{font-size:13px;padding:5px 10px}
@@ -343,10 +347,13 @@ const Volley=(()=>{
  const hitGoal=(skill,modifier=0,floor=2,torrent=false)=>torrent?0:adjust(skill,modifier,floor);
  const woundGoal=(strength,toughness,modifier=0,crit=6)=>Math.min(adjust(wound(strength,toughness),modifier,2),crit);
  // Replace failed rolls in place. These indices are no longer eligible for a command reroll.
- function reroll(dice,need,failures,ones,d6){
+ function reroll(dice,need,failures,ones,d6,originals){
   const used=[];
   if(failures||ones)dice.forEach((x,i)=>{
-   if(x<need&&(failures||x<=Number(ones))){dice[i]=d6();used.push(i)}
+   if(x<need&&(failures||x<=Number(ones))){
+    if(originals)originals[i]=x;
+    dice[i]=d6();used.push(i)
+   }
   });
   return used
  }
