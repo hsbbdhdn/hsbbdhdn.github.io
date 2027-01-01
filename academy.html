@@ -320,9 +320,9 @@ const Volley=(()=>{
  const markerRadius=3+20/25.4;
  const withinMarker=(centreGap,support,z=0,radius=markerRadius)=>z<=5+1e-6&&centreGap<=radius+support+1e-6;
  const moveLimit=(base,advance=0,fly=false)=>Math.max(0,base+Math.max(0,advance)-(fly?2:0));
- function relayScore(owned,round,upload=0){
+ function relayScore(owned,round){
   const stations=owned.length*2,bridge=Number(round>=2&&owned.includes('B')&&/[AC]/.test(owned));
-  return {stations,bridge,upload,total:stations+bridge+upload}
+  return {stations,bridge,total:stations+bridge}
  }
  function pools(weapons){
   const pools=new Map();
@@ -1572,51 +1572,31 @@ function setupOrders(a){
   break
  }
  case 46:{
-  const stations=['A','B','C','D','E'],secured={D:'蓝',E:'蓝'};
-  for(const [k,x,y] of [['A',4,3],['B',10,6],['C',16,3],['D',4,9],['E',16,9]])site(k,x,y,secured[k]?'蓝方巩固':'中继站');
-  const units=['T1','T2','S1'];
-  unit('T1',2,3,'北翼驻军',2,4);unit('S1',18,3,'东翼驻军',2,4);
-  const relay=unit('T2',solo?10:8,solo?8:2,'通信兵',1,1);
-  if(solo){
-   unit('T3',10,3.6,'紫方守军',3,6);unit('S2',11.5,8,'蓝方突击兵',1,2);units.push('T3','S2')
-  }
-  const owner=z=>{
-   const delta=units.reduce((n,k)=>n+(inside(k,z)?s.units[k].n*(k[0]==='T'?-1:1):0),0);
-   return delta>0?'蓝':delta<0?'紫':secured[z]
+  const stations=['A','B','C','D','E'],units=['S1','S2','T1','T2','T3'];
+  for(const [k,x,y,name] of [['A',3,8,'蓝方本土'],['B',17,4,'紫方本土'],['C',10,6,'中央目标'],['D',4,2,'扩张目标'],['E',16,10,'扩张目标']])site(k,x,y,name);
+  unit('S1',2,8,'本土驻军',2,4);unit('S2',3,2,'北翼驻军',2,4);
+  unit('T1',18,4,'本土驻军',2,4);unit('T2',17,10,'南翼驻军',2,4);unit('T3',10,1,'机动队',1,2);
+  if(solo){unit('S3',8.7,6,'中央守军',2,4);units.push('S3')}
+  const held=()=>{
+   const result=[[],[]];
+   for(const z of stations){
+    const delta=units.reduce((n,k)=>n+(inside(k,z)?s.units[k].n*(k[0]==='T'?-1:1):0),0);
+    flag(z,delta>0?'蓝方':delta<0?'紫方':'中立');if(delta)result[delta<0?1:0].push(z)
+   }
+   return result
   };
-  const control=()=>{
-   for(const z of stations)flag(z,owner(z)?owner(z)+'方':'中立')
-  };
-  const round=2;
-  s.actor=solo?'紫方回合 · 近战':'紫方回合 · 移动';show('轮次',round);show('站点','每站 2 分');control();
-  if(solo){
-   relay.upload='B';flag('T2','上传中');show('B 站上传','紫方进行中');
-   pick('选中已接敌的蓝方突击兵，结算最后一击','S2','通信兵已在 B 站开始上传。蓝方突击兵有一发近战攻击突破了通信兵的防御。',()=>{
-    line('S2','T2','fire');return '尚有 1 点未豁免伤害。即便夺不下据点，也能中断这次上传。'
-   });
-   pick('把这一点伤害分配给接敌的通信兵','T2','上传队离场会中断行动。留守的紫方队员仍然可以控制 B 站。',()=>{
-    a.sound('步枪');damage('T2',1);control();show('B 站上传','已中断');
-    return '通信兵离场，上传中断。B 站仍有三名紫方守军对一名蓝方突击兵，紫方保住连桥。'
-   })
-  }else{
-   pick('点选紫方通信兵，准备连接 A、B 两站','T2','第二轮起，同时控制 B 和 A 或 C 可得 1 分连桥奖励。每轮最多一次。');
-   move('将通信兵移入 B 站北侧','T2',10,4,6,'移动到据点范围内并取得控制后，通信兵可在射击阶段上传。',{radius:.65,fx:()=>{
-    control();s.actor='紫方回合 · 射击';return '紫方已控制 A 和 B。蓝方仍持有 C、D、E。'
-   }});
-   pick('点选通信兵控制的 B 站，开始上传','B','射击阶段可在己方控制的 A、B、C 之一上传。执行者本回合放弃射击和冲锋。',k=>{
-    relay.upload=k;flag('T2','上传中');show('B 站上传','紫方进行中');return '通信兵守到回合末且仍控制 B 站，即可取得上传分。'
-   })
-  }
-  act('结束紫方回合，核对上传与本轮控制权','结算第二轮','回合末检查上传队，轮末再按实际控制的站点和连桥计分。已巩固的空站照常计入。',()=>{
-   const completed=!relay.off&&owner(relay.upload)==='紫';
-   show('B 站上传',completed?'完成 +2':'中断 +0');if(completed)flag('T2','已上传');
-   const parts=['蓝','紫'].map(side=>{
-    const held=stations.filter(z=>owner(z)===side);
-     const {stations:base,bridge,upload,total}=rules.relayScore(held.join(''),round,completed&&side==='紫'?2:0);
-    show(side+'方',held.join('')+' · '+total+' 分');
-    return {total,text:side+'方据点 '+base+'，连桥 '+bridge+'，上传 '+upload+'，合计 '+total+' 分。'}
-   });
-   show('蓝 ∶ 紫',parts.map(p=>p.total).join(' ∶ '));return parts.map(p=>p.text).join('')
+  s.actor='紫方回合 · 第二轮';show('任务','战场主宰');const start=held()[1];
+  const period=start.length*3+(start.includes('B')?(start.length-1)*2:0);
+  pick('先核对紫方本土目标','B','本例为 EC09 示意。第二轮指挥阶段，每个受控目标得 3 分。控制本土时，其余每个受控目标再得 2 分。',()=>{
+   show('指挥阶段',period+' VP');return '紫方控制 '+start.join('、')+'。本土得 3 分，另一处得 3 + 2 分，共 '+period+' 分。'
+  });
+  pick('选紫方机动队争夺中央目标','T3','第 1、2 轮己方回合末，控制的目标比对手多可再得 2 分。');
+  move('移到中央目标东侧','T3',11.2,6,6,'本例每名队员贡献 1 点控制值。移动后只复核回合末奖励，指挥阶段得分已确定。',{radius:.65,fx:()=>{
+   const [blue,purple]=held();return '蓝方控制 '+blue.length+' 处，紫方控制 '+purple.length+' 处。'
+  }});
+  act('核算紫方本回合主任务得分','结算回合末','比较两军当前目标数，平手或少于对方均无额外得分。',()=>{
+   const [blue,purple]=held(),bonus=purple.length>blue.length?2:0;
+   show('回合末',bonus+' VP');show('本回合',period+bonus+' VP');return '指挥阶段 '+period+' 分，回合末 '+bonus+' 分，合计 '+(period+bonus)+' 分。'
   });
   break
  }
@@ -2095,36 +2075,35 @@ function setupShooting(a){
   break
  }
  case 31:{
-  unit('S1',7,5,'前线步兵',5,10);site('B',9,5,'前线站');
-  unit('S2',3,9,'侧翼守军',3,6);site('D',5,9,'后方站');
+  unit('S1',7,5,'前线步兵',5,10);site('C',9,5,'中央目标');
+  unit('S2',3,9,'本土守军',3,6);site('A',5,9,'己方本土');
   unit('T1',solo?15:17,5,'反攻队',6,6);
-  let uploading=false;
-  show('B 站','我方控制');show('上传','本回合可用');
-  pick('点选控制前线 B 站的步兵','S1','前线 A、B、C 站可上传。侧翼守军控制的后方 D 站不在上传范围内。');
-  act('决定前线步兵本回合的行动',['上传中继信号','步枪射击'],'每回合只能发起一次上传。执行上传的普通步兵放弃本回合的射击和冲锋。',label=>{
-   uploading=label==='上传中继信号';
-   flag('S1',uploading?'上传中':'准备射击');show('上传',uploading?'已发起':'本队放弃');
-   if(uploading)line('S1','B');
-   return uploading?'本回合上传次数已用，回合末仍控制本站才能获得 2 分。':'本队改用火力阻止敌军反攻。'
+  let cleaning=false;
+  show('C 点','我方控制');show('净化','已抽到');
+  pick('点选中央目标附近的步兵','S1','至少一枚模型要在目标范围内。净化可选非己方本土目标，同一目标不能重复。A 是己方本土，不能选。');
+  act('决定前线步兵本回合的行动',['净化 C 点','步枪射击'],'本例中步兵占领值大于 0，未射击、突进、后撤或做任务，未震慑且未接敌。若选择净化，本回合不能射击或冲锋。',label=>{
+   cleaning=label==='净化 C 点';flag('S1',cleaning?'净化中':'准备射击');show('净化',cleaning?'进行中':'放弃');
+   if(cleaning)line('S1','C');
+   return cleaning?'回合末仍在范围内、有占领值且己方控制此处才能得分。受震慑或移动会中断，跟进和重整除外。':'本队改用火力阻止敌军反攻。'
   });
-  pick('指定步枪射击目标','T1','本回合不上传，由前线步兵攻击反攻队。',k=>aim('S1',k),{when:()=>!uploading});
-  act('削减反攻队的控制值','步枪开火','每移除一名反攻队员，敌方本例的控制值减少 1。',()=>{
+  pick('指定步枪射击目标','T1','选择射击后本队不能再执行净化。',k=>aim('S1',k),{when:()=>!cleaning});
+  act('削减反攻队的控制值','步枪开火','每移除一名反攻队员，本例敌方控制值减少 1。',()=>{
    flag('S1','已射击');return fire('S1','T1','步枪',5)
-  },{when:()=>!uploading,dice:true});
+  },{when:()=>!cleaning,dice:true});
   if(solo){
-   pick('切换至反攻队，执行敌方的反应移动','T1','本局预设反攻队获得反应移动，进入 B 站控制范围会立即比较控制值。',()=>{
+   pick('切换至反攻队，执行敌方反应移动','T1','本课设定反攻队获得反应移动，进入目标范围后比较控制值。',()=>{
     s.actor='敌方反应';return '反攻队尚有 '+team('T1').n+' 名队员。'
    });
-   move('将反攻队移入 B 站东侧控制区','T1',10.8,5,6,'本站双方每名队员贡献 1 点控制值。本课步兵已巩固 B 站，平手时继续保留。',{radius:.65,fx:()=>{
-    s.actor='我方回合末';return '反攻队已进入 B 站控制区，双方重新比较人数。'
+   move('将反攻队移入 C 点东侧控制区','T1',10.8,5,6,'本例双方每名队员贡献 1 点控制值，我方已巩固 C 点，平手时保留控制权。',{radius:.65,fx:()=>{
+    s.actor='我方回合末';return '反攻队已进入控制区，重新比较人数。'
    }})
   }
-  act('回合末检查控制权和上传进度','结算回合末','上传在回合末单独结算。站点得分要等双方完成本轮行动后再计算。',()=>{
-   const own=rules.withinMarker(dist('S1','B'),.38)?team('S1').n:0,foe=rules.withinMarker(dist('T1','B'),.38)?team('T1').n:0;
-   const held=own>=foe,points=uploading&&held?2:0;
-   const result=uploading?(held?'上传完成':'上传中断'):'未上传';
-   flag('S1',result);show('上传',result);show('B 站',held?'我方控制':'敌方夺取');show('上传得分',points+' VP');show('轮末站点分','尚未结算');
-   return 'B 站控制值为我方 '+own+'、敌方 '+foe+'。'+result+'，本回合上传得 '+points+' 分。'
+  act('回合末核对净化得分','结算回合末','一处成功得 2 VP，两处或更多共得 5 VP。本例只争夺 C 点。',()=>{
+   const own=rules.withinMarker(dist('S1','C'),.38)?team('S1').n:0,foe=rules.withinMarker(dist('T1','C'),.38)?team('T1').n:0;
+   const held=own>=foe,points=cleaning&&own>0&&held?2:0;
+   const result=cleaning?(points?'净化完成':'净化失败'):'未净化';
+   flag('S1',result);show('净化',result);show('C 点',held?'我方控制':'敌方夺取');show('净化得分',points+' VP');
+   return 'C 点控制值为我方 '+own+'、敌方 '+foe+'。'+result+'，本回合净化得 '+points+' 分。'
   });
   break
  }
@@ -2593,7 +2572,7 @@ const courses=[
  ["射击","增强瞄准、优先打击和目标清除","两类敌队、一支可集火的仲裁者队","CP 在确认时扣除，自动致伤与追加命中分开显示，重掷不重复"],
  ["射击","烟幕、蔑视之铠和皮下囊肿","双方均有可使用防御计谋的队伍","学员能指出改变的是掩体、穿甲还是伤害，结束后状态消失"],
  ["射击","炸药与孢子","准备炸药计谋和独立的天妖场景","明确两种来源的时机和目标差异，伤害逐点记录"],
- ["射击","上传中继信号","队伍控制可上传的站点，另一队守侧站","上传不能重复。回合末检查控制权和中断，区分上传与轮末得分"],
+ ["射击","净化与射击","步兵控制中央目标，守军在己方本土","每队限一个非己方本土目标。回合末检查控制权、占领值与行动是否中断。"],
  ["冲锋","冲锋距离和多目标","正面有两支敌队，侧边有第三队","不得碰到未选择目标，非法路线不能提交。放弃不恢复本阶段机会"],
  ["冲锋","指挥重掷与无畏勇武","同一局面换普通队和带连长的队伍","冲锋重掷两骰，接受新结果，不能重复支付或刷新"],
  ["冲锋","冲击伤害","一支跳包队和一辆车各完成一次冲锋","只统计真正接战的队员，载具伤害与反伤分别显示"],
@@ -2608,7 +2587,7 @@ const courses=[
  ["防守与计分","不怕痛和致命伤","诺恩使者在目标点内，分别承受普通伤害和致命伤","同一点伤害只判定一次，不能重复叠加。模拟离开目标点后的差异"],
  ["防守与计分","连续性修复","移除中段模型后，余下队形断成两组","选择和确认分开。每次重新检查，连续性恢复后停止移除"],
  ["防守与计分","进圈与占领","震慑单位、正常单位和有保留控制权的据点各一","区分在圈内、实际贡献控制力和保留占领。震慑时不能贡献控制力"],
- ["防守与计分","断桥接力计分","一方控三站，另一方控两站但有连桥和上传","单独核对站点、连桥和上传。比分自动结算，不能手改结果"],
+ ["防守与计分","战场主宰计分","第二轮指挥阶段，紫方控制本土与一处扩张目标","分别核算指挥阶段控制的目标和回合末多控奖励。"],
  ["综合演练","双人基础到五人实战","两名仲裁者的演练与完整五人小队各一","根据各阶段实际的行动和消耗复盘，不按胜负判定是否学会"]
 ].map(([phase,name,scene,rule],i)=>({id:i+1,phase,name,scene,rule}));
 const phases=[...new Set(courses.map(c=>c.phase))];
@@ -2764,12 +2743,14 @@ if(nodeMode){module.exports={courses,create,next,inspect,segment,play,restoreRun
 
 const root=document.createElement('main');root.id='w11Academy';document.body.append(root);
 const args=new URLSearchParams(location.search),storeKey='W11-academy-practice-v2';
-let records={},reliable=true,session=null,phase='',query='',filter='',hintOn=false,readLog=false,scroll=0,focusedPt=null;
+const courseKey=id=>id===31?'cleanse':id===46?'dominance':id;
+let priorRecords={},records={},reliable=true,session=null,phase='',query='',filter='',hintOn=false,readLog=false,scroll=0,focusedPt=null;
 try{
  const old=JSON.parse(localStorage.getItem('W11-academy-practice-v1')||'{}');
  const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
+ priorRecords=saved.records||{};
  for(const {id} of courses){
-  const r=saved.records?.[id],legacy=old.records?.[id];
+  const r=priorRecords[courseKey(id)],legacy=old.records?.[courseKey(id)];
   records[id]={passed:Math.max(0,Math.min(2,+r?.passed||+legacy?.passed||0)),at:+r?.at||0,run:r?.run||null}
  }
 }catch{reliable=false}
@@ -2851,19 +2832,19 @@ const goals=[
 '把部队放进部署区，掷骰争夺先手，执行开局行动。','指挥小队登车，核对座位并调整搭乘安排。','分配预备额度，选择入场方式并亲自落子。','让双方斥候在首回合前依次移动，避开敌方警戒距离。',
 '指定目标，带领使者进入任务区，观察状态变化。','完成震慑检定，观察部队控制力怎样变化。','为连长队与全军下达条令，再分别执行突进和后撤。','让虫群进行检定，释放亚空间阴影，对比各队结果。',
 '带五人小队绕开断墙，在一次移动内进入接应区。','把落单成员带回队形，留意每枚底座的间距。','用突进骰增加整队移动距离，前出并向哨兵开火。','带跳包步兵越过路障，在净空处落地。','进入废墟平台，再用复练比较载具的转向消耗。','带领接战小队撤离，检查后续射击与冲锋资格。','让对手靠近，抓住窗口移开枪虫。','在运输车西侧放置乘员，再单独指挥步兵。','将预备队部署在场边，复练时改用深入打击。','在对手移动结束后，花费指挥点让预备队入场。',
-'在对手移动后选择警戒队与目标，结算可用武器。','分别瞄准开阔地与墙边的敌人，移动射手寻找射线。','为不同武器分配目标，观察两队分别受到的伤害。','在接战中开火，检查哪些射手仍有合法目标。','切换枪械档案，对比过载危险与单发消耗。','让观察员取得视野，指挥炮组攻击墙后的目标。','向不同规模的队伍发射榴弹，再让喷火队开火。','移动到射击位置，比较不同射程下的攻击效果。','锁定集火目标并使用射击计谋，检查每次结算。','在炮火下开启防御计谋，对照后续攻击的结果。','选择合法目标施放炸药，复练时操控虫群。','在自制断桥任务中发起上传，守住据点直到回合结束。',
+'在对手移动后选择警戒队与目标，结算可用武器。','分别瞄准开阔地与墙边的敌人，移动射手寻找射线。','为不同武器分配目标，观察两队分别受到的伤害。','在接战中开火，检查哪些射手仍有合法目标。','切换枪械档案，对比过载危险与单发消耗。','让观察员取得视野，指挥炮组攻击墙后的目标。','向不同规模的队伍发射榴弹，再让喷火队开火。','移动到射击位置，比较不同射程下的攻击效果。','锁定集火目标并使用射击计谋，检查每次结算。','在炮火下开启防御计谋，对照后续攻击的结果。','选择合法目标施放炸药，复练时操控虫群。','在净化与射击间选择，回合末确认目标控制权。',
 '宣布冲锋并完成接敌，避开未声明的目标。','在首次冲锋失败后重掷，按最终点数行动。','让突击队接敌，按接触人数结算冲击。','对手完成冲锋后，指挥援军前去防卫。','从附近敌人中指定介入目标，实际支付指挥点。','按先攻和交替顺序让双方出手。','移动僚兵跟进，战斗结束后向最近的目标重整。','为两支敌军分配爪刃攻击并结算。','让附编角色发起挑战，锁定可见的敌军角色。',
-'把攻击分给受伤成员，处理后续承伤。','承接穿甲炮和轻型枪射击，分别掷豁免。','守点承伤后离开据点，比较不怕痛结果。','保留重武器组，移除落单成员来恢复连续性。','移动震慑单位，比较进圈、控制力和占领状态。','在自制断桥任务中完成轮末计分，检查连桥和上传。','依次指挥双方完成部署、机动、射击和交战，最终争夺中继站。'];
+'把攻击分给受伤成员，处理后续承伤。','承接穿甲炮和轻型枪射击，分别掷豁免。','守点承伤后离开据点，比较不怕痛结果。','保留重武器组，移除落单成员来恢复连续性。','移动震慑单位，比较进圈、控制力和占领状态。','用战场主宰任务，核对第二轮指挥阶段与回合末得分。','依次指挥双方完成部署、机动、射击和交战，最终争夺中继站。'];
 function save(){
  const s=session,r=rec(s.id);
  r.at=Date.now();
  if(next(s))r.run={solo:s.solo,seed:s.seed,events:s.history,draft:s.draft};
  else{r.run=null;r.passed=Math.max(r.passed,s.solo?2:1)}
- try{localStorage.setItem(storeKey,JSON.stringify({version:2,records}));reliable=true}catch{reliable=false}
+ try{localStorage.setItem(storeKey,JSON.stringify({version:2,records:{...priorRecords,...Object.fromEntries(courses.map(({id})=>[courseKey(id),records[id]]))}}));reliable=true}catch{reliable=false}
 }
 let selected=courses.filter(c=>rec(c.id).run).sort((a,b)=>rec(b.id).at-rec(a.id).at)[0]?.id||courses.find(c=>!rec(c.id).passed)?.id||1;
 const plainFee=k=>String(k).replace(/\s*·\s*\d+\s*CP$/,'');
-const realGame=id=>'<a href="battle.html?choose=1&amp;command=2&amp;guide='+id+(id===45?'&amp;map=ec09':'')+'" title="选军后在真实千分战场开启随局引导。阵容、任务和局势决定可用动作。">千分实战引导 ↗</a><a href="battle.html?choose=1&amp;limit=2000&amp;command=2&amp;guide='+id+(id===45?'&amp;map=ec09':'')+'" title="进入两千分任务，保留本课随局引导。">两千分实战引导 ↗</a>';
+const realGame=id=>'<a href="battle.html?choose=1&amp;command=2&amp;guide='+id+([31,45,46].includes(id)?'&amp;map=ec09':'')+'" title="选军后在真实千分战场开启随局引导。阵容、任务和局势决定可用动作。">千分实战引导 ↗</a><a href="battle.html?choose=1&amp;limit=2000&amp;command=2&amp;guide='+id+([31,45,46].includes(id)?'&amp;map=ec09':'')+'" title="进入两千分任务，保留本课随局引导。">两千分实战引导 ↗</a>';
 const label=r=>r.run?'进行中':r.passed===2?'独立完成':r.passed?'已引导':'';
 const stat=()=>reliable?'进度保存在本机':'无法保存 · 请勿刷新';
 const link='<a href="index.html#training" title="回到主界面的教程菜单">主菜单</a>';
