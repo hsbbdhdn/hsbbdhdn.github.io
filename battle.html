@@ -13,7 +13,15 @@ article,aside,dialog,#ticker{border:1px solid var(--line);background:#102421;bor
 article{display:flex;flex-direction:column;min-width:0}.tools{gap:10px;padding:7px 11px;border-bottom:1px solid var(--line);font-size:13px;background:#10231f}.tools strong{color:var(--gold)}
 .actions{gap:3px}.actions button{font-size:12px;padding:3px 6px;border-color:transparent;color:#bccfc8}.actions button[aria-pressed=true]{color:var(--gold)}#steps{flex:1;gap:clamp(6px,1.2vw,26px);justify-content:center;color:#829e95}#steps span.on{color:var(--gold);font-weight:bold}#steps span+span:before{content:'›';color:#516c64;margin-right:clamp(6px,1.2vw,26px)}
 #map{position:relative;isolation:isolate;flex:auto;min-height:clamp(368px,calc(100vh - 266px),970px);aspect-ratio:1.8;overflow:hidden;background:#0d1c1a}
-#field{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}#field text{pointer-events:none}#field [data-unit]{cursor:pointer}
+
+#mapViewTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+.tools{flex-wrap:wrap}
+#mapViewTools button{font-size:12px;padding:4px 7px}
+#mapViewTools button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
+#mapViewTools [data-view-guide]{color:#c6ddd9}
+#field #overlay text,#field #terrain text{transform-box:fill-box;transform-origin:center;rotate:var(--read-angle,0deg)}
+#field #overlay :is([data-unit]:not([data-model]),[data-site],.idChip,.mapMarker) text,#field #terrain .layoutCaption text,#field #terrain [data-scale-tick] text{rotate:none}
+#field{position:absolute;top:50%;left:50%;transform-origin:center;width:100%;height:100%;touch-action:none;user-select:none}#field text{pointer-events:none}#field [data-unit]{cursor:pointer}
 #field [data-landing],#field [data-reacting],#field [data-hand-origin],#field [data-hand-end] [data-unit]{cursor:grab}
 #field.movingDrop,#field.movingDrop *{cursor:grabbing}
 #field.measuring,#field.measuring *{cursor:crosshair}
@@ -565,6 +573,13 @@ header{position:sticky;top:0;z-index:12;background:linear-gradient(90deg,#0b1b18
 #panel .rideBox button:disabled{opacity:.9;color:#cad3cf}
 .ridePassenger button{width:100%;margin-bottom:4px}
 .rideTabs{display:flex;flex-wrap:wrap;gap:5px}
+
+/* Keep the core visible at 100% and on quarter turns without painting over models. */
+#field .amSignal path[stroke="#182811"]{stroke-width:clamp(calc(5 * var(--signal-pixel)),10px,calc(8 * var(--signal-pixel)))}
+#field .amSignal path[stroke="#788f3c"]{stroke-width:clamp(calc(3.3 * var(--signal-pixel)),7px,calc(5.5 * var(--signal-pixel)))}
+#field .amSignal path[data-am-order]{stroke-width:clamp(calc(1.3 * var(--signal-pixel)),2.6px,calc(2.4 * var(--signal-pixel)))}
+#field .amSignal path[stroke="#bcff48"]{stroke-width:clamp(calc(9 * var(--signal-pixel)),15px,calc(13 * var(--signal-pixel)))}
+#field .amSignal path[stroke="#f6ffbc"]{stroke-width:clamp(calc(5 * var(--signal-pixel)),5px,calc(7 * var(--signal-pixel)))}
 
 #roller[hidden]{display:none}
 .roller{position:absolute;inset:0;z-index:8;background:radial-gradient(ellipse,#081718ed,#08171870);display:grid;place-items:center;color:#f1e1bb;cursor:default}
@@ -1508,7 +1523,7 @@ footer [data-sound-open]:hover{border-color:var(--focus);color:var(--focus)}
  <section id="deploymentRail" hidden aria-label="部署编队"></section>
   <section id="missionRail" hidden aria-label="本方任务目标"></section>
  <article>
- <div class="tools"><strong id="round"></strong><div id="steps"></div><div id="siteStatus"></div><div class="actions"><button data-act="ruler" title="按住 Shift 拖动可临时测量任意两点，松开即隐藏" id="ruler">测距</button><button data-act="grid" id="grid" title="每格 1 英寸，合 25.4 毫米">1″ 网格</button><button data-act="minus" aria-label="缩小">−</button><button data-act="fit" id="zoom">100%</button><button data-act="plus" aria-label="放大">＋</button></div></div>
+ <div class="tools"><strong id="round"></strong><div id="steps"></div><div id="siteStatus"></div><div id="mapViewTools"><button type="button" id="clickPlace" hidden>点选落点</button></div><div class="actions"><button data-act="ruler" title="按住 Shift 拖动可临时测量任意两点，松开即隐藏" id="ruler">测距</button><button data-act="grid" id="grid" title="每格 1 英寸，合 25.4 毫米">1″ 网格</button><button data-act="minus" aria-label="缩小">−</button><button data-act="fit" id="zoom">100%</button><button data-act="plus" aria-label="放大">＋</button></div></div>
  <div id="map"><svg id="field" viewBox="0 0 1152 640" xmlns="http://www.w3.org/2000/svg" aria-label="战锤40k俯视战场"><defs id="defs"></defs><g id="terrain"></g><g id="zoneGround"></g><g id="overlay"></g><g id="zoneMarks"></g></svg><canvas id="effects" aria-hidden="true"></canvas><div id="roller" class="roller" hidden></div><div id="feedback" hidden></div></div>
  <div id="bar"></div>
  </article>
@@ -1614,7 +1629,7 @@ const missionDoor=(()=>{const books=[{"name":"星际战士","slug":"space-marine
 // Release identity belongs to battle progress only. Library and lesson data
 // keep their own independent formats. Never patch an old record in place.
 const battleSnapshot=(()=>{
- const release='v21-20dd747edeea07f83f30';
+ const release='v22-8dd9740ad05e40790a98';
  const warning='存档与当前版本不兼容，建议删除';
  const deskRoot='W11-open-table-v1', deskKey=deskRoot+'@'+release;
  const isDesk=k=>k===deskRoot||/^W11-open-table-v1@v\d+-[0-9a-f]{20}(?:\.\d+)?$/.test(k);
@@ -4432,10 +4447,21 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 function eventMarkerSVG(){
  const d=G.vpData;if(!d)return '';
  let out='';
+ const reserved=sites.map(([x,y])=>[x*32,y*32,33,49]);
  const mark=(pt,text,s,offset=0)=>{
   if(!pt)return;
-  const x=pt[0]*32,y=pt[1]*32-39+offset;
-  out+='<g transform="translate('+x+' '+y+')" pointer-events="none"><rect x="-45" y="-15" width="90" height="30" rx="5" fill="#091c19" stroke="'+tints[s]+'" stroke-width="2"/>'+words(0,6,text,tints[s],17)+'</g>'
+  const [a,b]=xy(pt),[hw,hh]=boardCamera.odd?[46,16]:[16,46];
+  let x,y,min=Infinity;
+  for(const [dx,dy] of [[0,-39+offset],[0,-65],[0,72],[-87,0],[87,0],[-87,-48],[87,-48],[0,-104],[0,105]]){
+   const [i,j]=boardCamera.delta(dx,dy),X=clampP(a+i,hh,Wpx-hh),Y=clampP(b+j,hw,Hpx-hw);
+   const cost=reserved.filter(([A,B,w,h])=>{
+    const [u,v]=boardCamera.delta(X-A,Y-B,-boardCamera.angle()/90);
+    return Math.abs(u)<w+48&&Math.abs(v)<h+18
+   }).length*1000+Math.abs(dx)+Math.abs(dy+39-offset);
+   if(cost<min){min=cost;x=X;y=Y}
+  }
+  reserved.push([x,y,46,16]);
+  out+='<g class="mapMarker" transform="translate('+x+' '+y+')'+boardCamera.inverse()+'" pointer-events="none"><rect x="-45" y="-15" width="90" height="30" rx="5" fill="#091c19" stroke="'+tints[s]+'" stroke-width="2"/>'+words(0,6,text,tints[s],17)+'</g>'
  };
  const area=i=>[terrainZones[i].x,terrainZones[i].y];
  if(d.tokens)for(const i of G.phase==='ready'?vpTokenOptions():d.tokens){
@@ -6217,27 +6243,185 @@ const guardRules=(()=>{
    add('order'+k,'【'+shortOrder[k]+'】'+name+' · '+src,desc+' · 来源 '+src)
   }
  }
+ // 与战场棋子共用预览坐标、车体尺寸和朝向。所有计算均在相机变换前完成。
+ function signalBody(u,m,pad){
+  const [x,y]=xy(displayPoint(u,m)),[w,h]=footprint(u).map(n=>n*32/50.8+pad);
+  const angle=faceOf(u,m,u===who()?(G.hand?visibleHand():G.draft):null);
+  const c=Math.cos(angle*Math.PI/180),s=Math.sin(angle*Math.PI/180);
+  function scale(dx,dy){
+   const a=(dx*c+dy*s)/w,b=(dy*c-dx*s)/h;
+   return u.framed?Math.max(Math.abs(a),Math.abs(b)):Math.sqrt(a*a+b*b)
+  }
+  function edge(dx,dy){
+   const r=scale(dx,dy)||1;
+   return [x+dx/r,y+dy/r]
+  }
+  const X=Math.abs(c)*(w-pad)+Math.abs(s)*(h-pad),Y=Math.abs(s)*(w-pad)+Math.abs(c)*(h-pad);
+  return {x,y,X,Y,angle,edge,scale,size:Math.max(w,h)}
+ }
+ // 复用地图编号排版。只缓存当前几何，动画由 SVG 自行推进。
+ let signalCache;
+ function signalScene(visible,shapes,labels){
+  const bodies=[...shapes.values()];
+  const key=JSON.stringify([Wpx,Hpx,labels&&boardCamera.odd,visible.map(u=>[u.id,u.x,u.y,u.angle,live(u).length]),
+   bodies.map(o=>[o.x,o.y,o.X,o.Y,o.angle]),G.plan,G.sel]);
+  if(signalCache?.key===key)return signalCache;
+  const boxes=bodies.map(o=>[o.x,o.y,o.X+15,o.Y+15]);
+  if(labels){
+   const place=tagLayout(),layers=visible.slice();
+   if(layers.some(u=>unitEffects(u).amSegments))layers.sort((a,b)=>Number(!!unitEffects(b).amSegments)-Number(!!unitEffects(a).amSegments));
+   for(const u of layers){
+    const ms=live(u).map(m=>shapes.get(m)),xs=ms.map(o=>o.x),ys=ms.map(o=>o.y);
+    const dims=ms.map(o=>bodyOf(u,o.angle));
+    const w=Math.max(...dims.map(d=>d.x))*32+5,h=Math.max(...dims.map(d=>d.y))*32+5;
+    const p=u===reactionPiece()?drag?.preview?.pt||reactionPoint(u):u===who()&&G.plan?G.plan:center(u);
+    const [x,y]=xy(p),left=Math.min(...xs)-w,right=Math.max(...xs)+w,top=Math.min(...ys)-h,low=Math.max(...ys)+h;
+    const [tx,ty]=place(x,y,top-y,low-y,left-x,right-x);
+    boxes.push([tx,ty,...(boardCamera.odd?[26,51]:[51,26])]);
+    // 单枚底座外框及多枚队伍虚线框的四条边。
+    if(ms.length===1)boxes.push([xs[0],ys[0],w+10,h+10]);
+    else{
+     for(const X of [left,right])boxes.push([X,(top+low)/2,10,(low-top)/2+10]);
+     for(const Y of [top,low])boxes.push([(left+right)/2,Y,(right-left)/2+10,10])
+    }
+   }
+  }
+  return signalCache={key,labels,boxes,paths:new Map()}
+ }
+ // 遮挡时从双方各面同时寻路。每格六像素，障碍先扩边，四邻接不切角。
+ function signalDetour(a,b,scene,lane,wide=false){
+  const step=6,n=Math.ceil(Wpx/step),rows=Math.ceil(Hpx/step),count=n*rows;
+  if(!scene.grid){
+   const grid=scene.grid=new Uint8Array(count);
+   for(const [x,y,w,h] of scene.boxes){
+    const l=Math.max(0,Math.ceil((x-w)/step)),r=Math.min(n-1,Math.floor((x+w)/step));
+    for(let j=Math.max(0,Math.ceil((y-h)/step));j<=Math.min(rows-1,Math.floor((y+h)/step));j++)
+     grid.fill(1,j*n+l,j*n+r+1)
+   }
+  }
+  const prev=new Int32Array(count),queue=new Int32Array(count),goals=new Set();
+  let head=0,tail=0;
+  // 双令优先沿中心连线两侧分流。无路再放宽至全场。
+  function free(i){
+   if(i%n<2||i%n>=n-2||i<2*n||i>=(rows-2)*n||scene.grid[i])return false;
+   return !lane||lane*((b.x-a.x)*(Math.floor(i/n)*step-a.y)-(b.y-a.y)*(i%n*step-a.x))>=0
+  }
+  function ports(o,add){
+   const offsets=wide?[0,-.25,.25,-.5,.5,-.75,.75]:[0,-.25,.25];
+   for(const sign of [-1,1])for(const t of offsets){
+    for(const [x,y] of [[o.x+sign*(o.X+20),o.y+t*o.Y],[o.x+t*o.X,o.y+sign*(o.Y+20)]]){
+     const i=Math.round(y/step)*n+Math.round(x/step);
+     if(x>=0&&x<Wpx&&y>=0&&y<Hpx&&free(i))add(i)
+    }
+   }
+  }
+  ports(a,i=>{if(!prev[i]){prev[i]=-1;queue[tail++]=i}});
+  ports(b,i=>goals.add(i));
+  const moves=lane>0?[n,1,-1,-n]:[-n,-1,1,n];
+  while(head<tail&&goals.size){
+   let i=queue[head++];
+   if(goals.has(i)){
+    const goal=i;
+    const points=[];
+    let last=0,length=0;
+    while(i!==-1){
+     const next=prev[i];
+     if(next===-1||next-i!==last)points.push([i%n*step,Math.floor(i/n)*step]);
+     last=next-i;i=next;length+=step
+    }
+    if(length-step>=60)return 'M'+points.reverse().join('L');
+    goals.delete(goal);i=goal
+   }
+   for(const d of moves)if(!prev[i+d]&&free(i+d)){prev[i+d]=i;queue[tail++]=i+d}
+  }
+  if(!wide)return signalDetour(a,b,scene,lane,true);
+  return lane?signalDetour(a,b,scene,0):''
+ }
+ function signalRoute(a,b,bodies,lane,scene){
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),loop=d<.01;
+  const ux=loop?1:dx/d,uy=loop?0:dy/d;
+  const p=a.edge(ux,uy),q=b.edge(-ux,-uy);
+  const gap=(q[0]-p[0])*ux+(q[1]-p[1])*uy;
+  const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+  let best='',cost=Infinity;
+  // 向两侧试弧，优先取全程在场内、无遮挡的短路线。受阻时再寻找外侧通道。
+  function trial(start,end,x,y){
+   const [sx,sy]=start,[ex,ey]=end;
+   const span=Math.hypot(sx-x,sy-y)+Math.hypot(ex-x,ey-y);
+   if(span<48)return false;
+   const steps=Math.ceil(span/3);
+   const near=scene.boxes.filter(([X,Y,w,h])=>X+w>=Math.min(sx,x,ex)&&X-w<=Math.max(sx,x,ex)&&Y+h>=Math.min(sy,y,ey)&&Y-h<=Math.max(sy,y,ey));
+   let hidden=0;
+   for(let j=0;j<=steps;j++){
+    const t=j/steps,r=1-t,X=r*r*sx+2*r*t*x+t*t*ex,Y=r*r*sy+2*r*t*y+t*t*ey;
+    if(X<12||Y<12||X>Wpx-12||Y>Hpx-12||(scene.labels?near.some(([cx,cy,w,h])=>Math.abs(X-cx)<w&&Math.abs(Y-cy)<h):bodies.some(o=>o.scale(X-o.x,Y-o.y)<.999)))hidden++
+   }
+   const score=hidden*span/steps+span*.012;
+   if(!hidden||score<cost){
+    cost=score;
+    best='M'+start+'Q'+[x,y,ex,ey]
+   }
+   return !hidden
+  }
+  const sign=lane<0?-1:1;
+  if(loop){
+   for(let i=0;i<12;i++){
+    const t=-Math.PI/2+lane*1.4+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/6;
+    const port=k=>a.edge(Math.cos(t+k),Math.sin(t+k)),r=a.size+82;
+    if(trial(port(-.58),port(.58),a.x+r*Math.cos(t),a.y+r*Math.sin(t)))break
+   }
+  }else{
+   const lift=(gap<52?Math.max(86,a.size,b.size)+28:0)+Math.abs(lane)*48;
+   for(const extra of [0,48,96,160,240,360,520]){
+    for(const side of [sign,-sign]){
+     // 同队双令被迫绕向同侧时仍留出间距。
+     const h=(lift+extra+(lane&&side!==sign?28:0))*side,x=mx-uy*h,y=my+ux*h;
+     if(trial(a.edge(x-a.x,y-a.y),b.edge(x-b.x,y-b.y),x,y))return best
+    }
+   }
+  }
+  return !loop?signalDetour(a,b,scene,lane)||best:best
+ }
  function orderLayer(){
   if(['ready','deploy','end'].includes(G.phase))return '';
-  let paths='';
-  for(const v of units()){
+  const visible=units(),links=[];
+  for(const v of visible){
    if(!side(v.side))continue;
    const keys=activeOrders(v);
-   if(!keys.length)continue;
-   const pts=live(v).map(m=>xy(displayPoint(v,m)));
-   const [x,y]=[0,1].map(i=>pts.reduce((n,p)=>n+p[i],0)/pts.length);
    for(const [i,k] of keys.entries()){
     const {u,m}=orderSource(v,k);
     if(!m?.hp)continue;
-    const carrier=u.aboard==null?null:get(u.aboard),a=carrier||u;
-    if(!canSeeUnit(a))continue;
-    const [p,q]=xy(displayPoint(a,carrier?live(a)[0]:m)),dx=x-p,dy=y-q,d=Math.hypot(dx,dy);
-    const bend=(i-(keys.length-1)/2)*36;
-    const curve=d<36?'C'+[p+90+i*28,q-90,p-90-i*28,q-90,x,y]:'Q'+[(x+p)/2-dy*bend/d,(y+q)/2+dx*bend/d,x,y];
-    paths+='<path data-am-order="'+k+'" d="M'+[p,q]+curve+'"><animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.2s" repeatCount="indefinite"/></path>'
+    const a=u.aboard==null?u:get(u.aboard);
+    if(!a||!canSeeUnit(a))continue;
+    links.push({v,k,m:a===u?m:live(a)[0],lane:i-(keys.length-1)/2})
    }
   }
-  return paths?'<g pointer-events="none" aria-hidden="true" fill="none" stroke="#b1ffbc" stroke-opacity=".34" stroke-width="3" stroke-dasharray="11 7">'+paths+'</g>':''
+  if(!links.length)return '';
+  const shapes=new Map(),labels=typeof tagLayout==="function";
+  for(const u of visible)for(const m of live(u))shapes.set(m,signalBody(u,m,labels?18:6));
+  const bodies=[...shapes.values()];
+  const scene=signalScene(visible,shapes,labels);
+  let paths='';
+  for(const {v,k,m,lane} of links){
+   const a=shapes.get(m);
+   if(!a)continue;
+   const targets=live(v).map(t=>shapes.get(t));
+   const distance=b=>Math.hypot(b.x-a.x,b.y-a.y);
+   const b=targets.includes(a)?a:targets.sort((l,r)=>distance(l)-distance(r))[0];
+   if(!b)continue;
+   const key=[bodies.indexOf(a),bodies.indexOf(b),lane].join(',');
+   if(!scene.paths.has(key))scene.paths.set(key,signalRoute(a,b,bodies,lane,scene));
+   const d=scene.paths.get(key);
+   if(!d)continue;
+   paths+='<path d="'+d+'" stroke="#182811" stroke-width="10"/>'+
+    '<path d="'+d+'" stroke="#788f3c" stroke-width="7"/>'+
+    '<path data-am-order="'+k+'" d="'+d+'" stroke="#b1ffbc" stroke-opacity=".65" stroke-width="2.6" stroke-dasharray="11 7"><animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.2s" repeatCount="indefinite"/></path>';
+   // 两个等距光点沿同一路径前进。归一化长度使长短路径均无空档。
+   for(const [color,width,opacity] of [['#bcff48',15,.92],['#f6ffbc',5,1]]){
+    paths+='<path d="'+d+'" pathLength="100" stroke="'+color+'" stroke-width="'+width+'" stroke-opacity="'+opacity+'" stroke-dasharray=".12 49.88"><animate attributeName="stroke-dashoffset" from="0" to="-50" dur="1.1s" repeatCount="indefinite"/></path>'
+   }
+  }
+  return paths?'<g pointer-events="none" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">'+paths+'</g>':''
  }
  const has=(u,k)=>activeOrders(u).includes(k);
  const affected=u=>!!activeOrders(u).length;
@@ -14227,8 +14411,8 @@ function movePanel(u){
  }
  if(engaged)return [main,retreatControls(u,check,check.moving)];
  if(check.error)main+=`<div class="warn">${check.error}</div>`;
- else if(d)main+=small('点击空地或拖动调整部署。可逐人摆位后一起确认。');
- else main+=small((m?'单兵独立计程。':'')+'可连续点地转弯。确认后本队移动结束。');
+ else if(d)main+=small('拖动或先按「点选落点」调整部署。可逐人摆位后一起确认。');
+ else main+=small((m?'单兵独立计程。':'')+'拖动或先按「点选落点」，可连续点地转弯。确认后本队移动结束。');
  if(G.plan){
   actions=prime('march',G.redeploy?'确认本队重部署':d?'确认本队部署':'确认全队移动',!!check.error||!!G.redeploy&&!check.moving)+duo(btn('undo',d?'撤回一步':'撤回上段'),btn('cancel','清空预览'))
  }else if(G.redeploy){
@@ -19227,10 +19411,121 @@ const tokenSkins=(()=>{
  return {chapterFor,chapterStock,collection,matches,key,role,shape,hull,clips,image,initial,pages,poses,describe,defaultURL,dataBlob,resolve,catalogue,cache,url,slot,ready,save,subscribe:fn=>subscribers.add(fn)}
 })();
 
+// Camera-only state. Neither the engine's selected actor nor any position,
+// facing, save field or random sequence belongs here.
+const boardCamera=(()=>{
+ let quarter=0,free=false;
+ const delta=(x,y,turn=quarter)=>[[x,y],[y,-x],[-x,-y],[-y,x]][(4+turn)%4];
+ const angle=()=>quarter*90;
+ const inverse=()=>quarter?' rotate(-'+angle()+')':'';
+ const tools=()=>'<button type="button" data-view-toggle aria-pressed="false" title="Esc 取消选中，Q 逆时针、E 顺时针各转 90°">取消选中</button><span data-view-guide title="每次 90°，同键两次转 180°">Q ↶ E ↷</span>';
+ function sync(svg,disabled=false){
+  if(!svg)return;
+  svg.dataset.mapAngle=angle();svg.dataset.mapFree=free;
+  const b=document.querySelector('[data-view-toggle]'),hint=document.querySelector('[data-view-guide]');
+  if(b){
+   b.disabled=!!disabled;b.setAttribute('aria-pressed',String(free));
+   b.textContent=free?'恢复操作':'取消选中';
+   b.title=disabled?'请先完成或取消当前操作':free?'点棋子或按 Esc 恢复操作':'Esc 取消选中，Q 逆时针、E 顺时针各转 90°';
+   hint.textContent=free?'已选中地图 · Q 逆时针 / E 顺时针 · '+angle()+'°':'点空地选地图'+(quarter?' · '+angle()+'°':'');
+   hint.setAttribute('aria-label','Q 逆时针，E 顺时针。当前视角 '+angle()+' 度')
+  }
+ }
+ function bind(active,locked,paint,cancel=()=>false){
+  const toggle=()=>{free=!free;paint()};
+  document.addEventListener('click',e=>{
+   if(!e.target.closest('[data-view-toggle]')||!active()||locked())return;
+   toggle()
+  });
+  window.addEventListener('keydown',e=>{
+   if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||
+     e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role="textbox"],[contenteditable]'))return;
+   const dir=e.code==='KeyQ'?-1:e.code==='KeyE'?1:0;
+   if((!dir&&e.key!=='Escape')||!active()||(dir&&!free))return;
+   if(!dir&&!e.repeat&&cancel()){e.preventDefault();e.stopImmediatePropagation();return}
+   if(locked())return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(e.repeat)return;
+   if(dir){quarter=(quarter+dir+4)%4;paint()}else toggle()
+  },true)
+ }
+ // For fixed-size boards the world group is inside a swapped SVG viewport.
+ function group(svg,w,h){
+  const [width,height]=quarter%2?[h,w]:[w,h];
+  svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  const g=document.createElementNS(svg.namespaceURI,'g');
+  g.setAttribute('data-camera-world','');
+  g.setAttribute('transform','translate('+width/2+' '+height/2+') rotate('+angle()+') translate('+-w/2+' '+-h/2+')');
+  while(svg.firstChild)g.appendChild(svg.firstChild);
+  svg.appendChild(g);sync(svg);
+  return g
+ }
+ return {bind,tools,sync,group,delta,inverse,angle,get odd(){return quarter%2===1},get free(){return free},
+  select(){free=true},resume(){free=false},reset(){quarter=0;free=false}}
+})();
+
 const $=id=>document.getElementById(id),field=$('field'),map=$('map');
 let zoom=1,view=[Wpx/2,Hpx/2],grid=false,ruler=false,keyM=false,drag=null,mark=null,clickPt=null;
 const xy=p=>p.slice(0,2).map(n=>n*32),each=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const coordsOf=poly=>poly.map(p=>xy(p).join(',')).join(' ');
+// A view-only selection masks the automatically chosen actor. The engine keeps
+// that actor available to resume without clearing weapons, targets or actions.
+let mapPlacement=null;
+const boardScale=()=>{const m=field.getScreenCTM();return m?Math.hypot(m.a,m.b):1};
+// The order layer is below the pieces. Keep the core legible without changing
+// the route or dash lengths (SVG non-scaling strokes also affect dashes).
+let signalFit=0;
+function signalPixels(){
+ if(signalFit>0)field.style.setProperty('--signal-pixel',(1/(signalFit*zoom))+'px')
+}
+function mapLayout(){
+ const odd=boardCamera.odd;
+ field.style.width=odd?map.clientHeight+'px':'100%';
+ field.style.height=odd?map.clientWidth+'px':'100%';
+ field.style.transform='translate(-50%,-50%) rotate('+boardCamera.angle()+'deg)';
+ field.style.setProperty('--read-angle',-boardCamera.angle()+'deg');
+ signalFit=Math.min(map.clientWidth/(odd?Hpx:Wpx),map.clientHeight/(odd?Wpx:Hpx));signalPixels()
+}
+function viewBlocked(){
+ return !G||choosing||rolling||drag||keyM||ruler||G.plan||G.hand||G.msWait||G.pending||
+   G.prompt||G.charge||G.intercept||G.reaction||G.reform!=null||G.melee?.stage==='repair'||
+   aiBusy()||deploymentDesk.dragging()||battleLayout&&vpPending()
+}
+function boardOpen(){
+ return !!G&&!choosing&&!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')
+}
+function syncMapCamera(){
+ if(mapPlacement&&(viewBlocked()||mapPlacement!==who()||!movable()))mapPlacement=null;
+ const place=$('clickPlace');
+ place.hidden=!!(boardCamera.free||!movable()||!who()||G.plan||G.reaction||G.reform!=null||aiBusy());
+ place.textContent=mapPlacement?'取消点选':'点选落点';
+ place.setAttribute('aria-pressed',String(!!mapPlacement));
+ boardCamera.sync(field,viewBlocked()||mapPlacement);
+ if(!mapPlacement&&viewBlocked()&&!boardCamera.free)$('mapViewTools').querySelector('[data-view-guide]').textContent='请先完成当前操作';
+ if(mapPlacement)$('mapViewTools').querySelector('[data-view-guide]').textContent='点地图放置 · Esc 取消'
+}
+function refreshCamera(){
+ clearTimeout(followTimer);
+ mapLayout();terrain();render()
+}
+function setPlacement(u){
+ boardCamera.resume();mapPlacement=u;syncMapCamera()
+}
+function setupMapCamera(){
+ $('mapViewTools').insertAdjacentHTML('afterbegin',boardCamera.tools());
+ $('clickPlace').onclick=()=>{
+  if(!boardOpen()||viewBlocked()||boardCamera.free||!movable())return;
+  setPlacement(mapPlacement?null:who())
+ };
+ boardCamera.bind(boardOpen,()=>viewBlocked()||mapPlacement,refreshCamera,()=>{
+  if(drag||rolling||keyM||ruler||deploymentDesk.dragging()||!mapPlacement)return false;
+  setPlacement(null);return true
+ });
+ new ResizeObserver(mapLayout).observe(map);
+ mapLayout()
+}
+
+
 const glyphs=[
  ['M0 -12 10 -7 9 3 0 12 -9 3 -10 -7Z M0 -7 -5 -4 -4 1 0 6 4 1 5 -4Z','M-9 -10 1 -4 11 -11 5 0 10 9 0 4 -10 10 -4 0Z','M-12 -8 0 -2 12 -8 9 -1 0 4 -9 -1Z M-9 3 0 7 9 3 0 13Z','M0 -13 4 -2 11 -7 8 5 0 11 -8 5 -11 -7 -4 -2Z','M-11 5 -5 -11 -2 -6 -6 6Z M11 5 5 -11 2 -6 6 6Z M-3 10 0 -5 3 10Z','M-11 -10 -6 -10 -6 10 -11 10Z M6 -10 11 -10 11 10 6 10Z M-4 -5 -1 -5 -1 -13 1 -13 1 -5 4 -5 4 7 -4 7Z'],
  ['M-12 -7 Q-4 -8 -3 2 L-2 10 Q-6 -2 -12 -7 M12 -7 Q4 -8 3 2 L2 10 Q6 -2 12 -7 M0 -12 3 -6 0 1 -3 -6Z','M-4 -12 Q-17 -2 -4 11 Q-9 1 -4 -12 M4 -12 Q17 -2 4 11 Q9 1 4 -12 M0 -8 3 0 0 11 -3 0Z','M0 -5 Q5 -12 13 -8 L5 -2 8 3 3 1 0 12 -3 1 -8 3 -5 -2 -13 -8 Q-5 -12 0 -5Z','M0 -13 3 -5 11 -10 6 -2 10 3 4 2 0 12 -4 2 -10 3 -6 -2 -11 -10 -3 -5Z','M0 -12 Q16 4 0 11 Q-16 4 0 -12 M0 -4 Q-7 4 0 7 Q7 4 0 -4','M-11 -10 -4 -5 0 -13 4 -5 11 -10 8 4 3 11 4 2 0 7 -4 2 -3 11 -8 4Z']
@@ -19288,12 +19583,12 @@ function deploymentOverlay(side,color,opacity=.095){
 function eventGround(){
  const base='<rect width="'+Wpx+'" height="'+Hpx+'" fill="url(#pave)"/><rect width="'+Wpx+'" height="'+Hpx+'" fill="url(#tile)" opacity=".72"/>';
  const grid=each(BW/4-1,i=>'<path d="M'+(i+1)*128+' 0v'+Hpx+'"/>')+each(BH/4-1,i=>'<path d="M0 '+(i+1)*128+'h'+Wpx+'"/>');
- const ruler=(length,high)=>each(length+1,i=>{
+ const ruler=(length,high,edge)=>each(length+1,i=>{
   const v=i*32,n=i%4?7:18;
-  return '<path d="M'+v+' 0v'+n+'" stroke="#b6cabc" stroke-width="2"/>'+(i%4||i===length?'':words(v+14,high?37:34,i,'#bcd1bd',17))
+  return '<path d="M'+v+' 0v'+n+'" stroke="#b6cabc" stroke-width="2"/>'+(i%4||i===length?'':'<g data-scale-tick="'+i+'" transform="translate('+(v+14)+' '+(high?31:28)+') rotate('+(-edge-boardCamera.angle())+')">'+words(0,6,i,'#bcd1bd',17)+'</g>')
  });
  const corners=[0,1].map(i=>'<g transform="translate('+(i?Wpx:0)+' '+(i?Hpx:0)+') rotate('+(i?180:0)+')">'+
-  ruler(BW,true)+'<g transform="translate(0 '+Hpx+') rotate(-90)">'+ruler(BH,false)+'</g></g>').join('');
+  ruler(BW,true,i*180)+'<g transform="translate(0 '+Hpx+') rotate(-90)">'+ruler(BH,false,i*180-90)+'</g></g>').join('');
  const edgeLine=([x,y,X,Y],ink,w,dash)=>'<path d="M'+xy([x,y])+'L'+xy([X,Y])+'" stroke="'+ink+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" opacity=".75"/>';
  const territory=battleLayout.territoryLine?edgeLine(battleLayout.territoryLine,'#cbb680',2,'7 9'):'';
  const edges=(battleLayout.edges||[]).map((e,i)=>edgeLine(e,i?'#ff927f':tints[0],14,'24 7')).join('');
@@ -19333,13 +19628,13 @@ function flag(z,i){
   const boundary=area?area.map(t=>'<polygon data-terrain-site="'+i+'" points="'+coordsOf(t.box.points)+'"/>').join(''):
    '<circle cx="'+x+'" cy="'+y+'" r="'+siteR*32+'"/>';
   return '<g pointer-events="none" fill="'+c+'" fill-opacity=".10" stroke="'+c+'" stroke-width="3" stroke-linejoin="round">'+boundary+'</g>'+
-   '<g transform="translate('+x+' '+y+')"><g data-site="'+i+'"><title>'+letters[i]+' · '+battleSiteName(i)+'</title><circle r="'+20/25.4*32+'" stroke="'+c+'" stroke-width="2" fill="#0c1e1a"/>'+
+   '<g transform="translate('+x+' '+y+')"><g data-site="'+i+'" transform="'+boardCamera.inverse()+'"><title>'+letters[i]+' · '+battleSiteName(i)+'</title><circle r="'+20/25.4*32+'" stroke="'+c+'" stroke-width="2" fill="#0c1e1a"/>'+
    '<path d="'+mark+'" stroke="'+c+'" fill="#182921" opacity=".95"/>'+words(0,9,letters[i],c,26)+
    '<rect x="-31" y="29" width="62" height="20" rx="4" fill="#10221e" opacity=".88"/>'+words(0,44,battleSiteName(i),c,13)+'</g></g>'
  }
  return `<g transform="translate(${x} ${y})"><g transform="scale(${siteR/3})"><circle r="96" fill="${c}" fill-opacity=".085" stroke="${c}" stroke-width="1.6" stroke-dasharray="6 5"/><circle r="85" fill="none" stroke="${c}" opacity=".44"/>
  ${each(32,k=>`<path transform="rotate(${k*11.25})" d="M0 -86v${k%4?5:12}" stroke="${c}" stroke-width="${k%4?2:4}"/>`)}
- </g><g data-site="${i}">${largeMap?`<circle r="${20/25.4*32}" stroke="${c}" stroke-width="2" fill="#0c1e1a"/>`:``}<path d="${largeMap?'M0 -22 22 0 0 22 -22 0Z':'M0 -39 40 0 0 39 -40 0Z'}" fill="#10231f" opacity=".85" stroke="${c}" stroke-width="2"/>${words(0,11,letters[i],c,34)}</g></g>`
+ </g><g data-site="${i}" transform="${boardCamera.inverse()}">${largeMap?`<circle r="${20/25.4*32}" stroke="${c}" stroke-width="2" fill="#0c1e1a"/>`:``}<path d="${largeMap?'M0 -22 22 0 0 22 -22 0Z':'M0 -39 40 0 0 39 -40 0Z'}" fill="#10231f" opacity=".85" stroke="${c}" stroke-width="2"/>${words(0,11,letters[i],c,34)}</g></g>`
 }
 const visibleHand=()=>drag?.hand&&drag.hand===G.hand&&drag.trial||G.hand;
 function displayPoint(u,m){
@@ -19383,7 +19678,7 @@ function tokenSkin(u,m){
  return url
 }
 function counter(u,m,pt,ghost=false){
- const [x,y]=xy(ghost?pos(u,m):displayPoint(u,m)),c=tints[u.side],edit=u===who()&&isEditing()&&solo(),selected=edit?G.solo===m.i:G.inspect===u.id&&G.inspectModel===m.i;
+ const [x,y]=xy(ghost?pos(u,m):displayPoint(u,m)),c=tints[u.side],edit=!boardCamera.free&&u===who()&&isEditing()&&solo(),selected=!boardCamera.free&&(edit?G.solo===m.i:G.inspect===u.id&&G.inspectModel===m.i);
  const label=fieldUI()&&fieldOrigin(u,m)!==u?m.code:m.code.split('-').at(-1);
  const img=tokenSkin(u,m),num=G.melee?.stage==='repair'&&u===who()||edit||G.pending?.step==='assign'&&G.target===u.id&&allocationChoices(u,poolP()).includes(m);
  const angle=ghost||u!==who()?faceOf(u,m):faceOf(u,m,G.hand?visibleHand():G.draft),rx=32*footprint(u)[0]/50.8,ry=32*footprint(u)[1]/50.8;
@@ -19425,12 +19720,13 @@ function tagLayout(){
  }));
  return (x,y,top,low,left,right)=>{
    let best,score=Infinity;
-   const data=[[x,y+low+14],[x,y+top-14],[x+right+39,y],[x+left-39,y]];
+   const [w,h]=boardCamera.odd?[11,34]:[34,11];
+   const data=[[x,y+low+h+3],[x,y+top-h-3],[x+right+w+5,y],[x+left-w-5,y]];
    for(const k of [0,18,36,54,72,90])for(const [a,b] of data)for(const dx of k?[0,36,-36,72,-72]:[0]){
-    const xx=clampP(a+dx,37,Wpx-37),yy=clampP(b+(b<y?-k:k),13,Hpx-13);
+    const xx=clampP(a+dx,w+3,Wpx-w-3),yy=clampP(b+(b<y?-k:k),h+2,Hpx-h-2);
     if(Math.hypot(x-xx,y-yy)>score)continue;
-    const count=tokens.filter(t=>Math.hypot(Math.max(0,Math.abs(t.x-xx)-34),Math.max(0,Math.abs(t.y-yy)-11))<t.r).length;
-    const dup=occupied.some(([ox,oy])=>Math.abs(ox-xx)<71&&Math.abs(oy-yy)<24);
+    const count=tokens.filter(t=>Math.hypot(Math.max(0,Math.abs(t.x-xx)-w),Math.max(0,Math.abs(t.y-yy)-h))<t.r).length;
+    const dup=occupied.some(([ox,oy])=>Math.abs(ox-xx)<2*w+3&&Math.abs(oy-yy)<2*h+2);
     const cost=count*3000+Number(dup)*1500+Math.hypot(x-xx,y-yy)+Math.abs(dx)*.2+(yy<y?19:0)+(a!==x?35:0);
     if(cost<score){score=cost;best=[xx,yy]}
    }
@@ -19462,11 +19758,14 @@ function shiftOverlay(u){
 }
 function drawP(){
  const reacting=reactionPiece();
- const u=reacting||(G.pending?get(G.pending.actor):who()),busy=reacting||G.pending||G.charge||G.prompt,place=tagLayout();let tags='';
+ const u=boardCamera.free?null:reacting||(G.pending?get(G.pending.actor):who()),busy=reacting||G.pending||G.charge||G.prompt,place=tagLayout();let tags='';
  let s=grid?`<rect width="${Wpx}" height="${Hpx}" fill="url(#mesh)"/>`:'';
  if(['ready','deploy'].includes(G.phase))s+=each(2,i=>battleLayout?deploymentOverlay(i,globalThis.W11BattleThemes?.[i]?.accent||(i?'#ff927f':tints[0])):`<rect x="${i?Wpx-band*32:0}" width="${band*32}" height="${Hpx}" fill="${tints[i]}" fill-opacity=".04"/><path d="M${i?Wpx-band*32:band*32} 0v${Hpx}" stroke="${tints[i]}" stroke-dasharray="9 9" opacity=".65"/>`);
  s+=sites.map(flag).join('')+homerOverlay();
- if(amRule('side',0)||amRule('side',1))s+=amRule('orderLayer');
+ if(amRule('side',0)||amRule('side',1)){
+  const signal=amRule('orderLayer');
+  if(signal)s+='<g class="amSignal">'+signal+'</g>'
+ }
  for(const u of G.forces)if(u.amLauncher&&canSeeUnit(u)&&!u.firedOnce?.includes(u.models[0].code+'_'+u.amLauncher)){
   const q=G.prompt?.stage==='missile'&&who()===u&&G.prompt.point||u.amPoint;
   if(homerPoint(q))s+='<g pointer-events="none" transform="translate('+xy(q)+')" stroke="#ff865c" fill="none"><circle r="192" stroke-dasharray="9 5"/><circle r="7"/><text fill="#ff865c" y="-13">'+u.tag+'</text></g>'
@@ -19505,7 +19804,7 @@ function drawP(){
   const p=v===reacting?drag?.preview?.pt||reactionPoint(v):v===u&&G.plan?G.plan:center(v),[x,y]=xy(p),ms=live(v),xs=ms.map(m=>displayPoint(v,m)[0]*32-x),ys=ms.map(m=>displayPoint(v,m)[1]*32-y);
   const box=v===who()&&G.draft?bodyOf(v.wallParts&&G.draft.wallParts?{...v,wallParts:G.draft.wallParts}:v,orient(v)):shape(v),padX=(v.wallParts||!customShape(v)?box.x:Math.max(...ms.map(m=>bodyOf(v,faceOf(v,m,v===who()?(G.hand?visibleHand():G.draft):null)).x)))*32+5,padY=(v.wallParts||!customShape(v)?box.y:Math.max(...ms.map(m=>bodyOf(v,faceOf(v,m,v===who()?(G.hand?visibleHand():G.draft):null)).y)))*32+5,top=Math.min(...ys)-padY,low=Math.max(...ys)+padY,left=Math.min(...xs)-padX,right=Math.max(...xs)+padX;
   const locked=G.target===v.id||Object.values(G.split||{}).includes(v.id)&&G.phase==='shoot'&&!busy;
-  const focused=reacting?v===reacting:v===u||locked||G.inspect===v.id,ink=focused?(reacting&&drag?.preview?.error?'#ff917b':'#f7d68a'):tints[v.side];
+  const focused=!boardCamera.free&&(reacting?v===reacting:v===u||locked||G.inspect===v.id),ink=focused?(reacting&&drag?.preview?.error?'#ff917b':'#f7d68a'):tints[v.side];
   if(!G.muster&&v===u&&G.plan)s+=ms.filter(m=>dist(pos(v,m),displayPoint(v,m))>.001).map(m=>counter(v,m,center(v),true)).join('');
   if(!v.wallParts)s+=`<g transform="translate(${x} ${y})" pointer-events="none"><rect x="${left}" y="${top}" width="${right-left}" height="${low-top}" rx="13" fill="${tints[v.side]}" fill-opacity=".055" stroke="${ink}" stroke-width="${focused?2.4:1.2}" stroke-dasharray="${focused?'12 4':'3 6'}" opacity="${focused?1:.52}"/></g>`;
   const states=statusRows(v);
@@ -19520,7 +19819,7 @@ function drawP(){
    if(marker)tags+='<g data-neuroloid="'+v.id+'" transform="translate('+(lx<56?lx+45:lx-45)+' '+ly+')" pointer-events="none"><circle r="11" fill="#281736" stroke="'+tints[1]+'"/>'+tokenSkins.image(marker,10,10,false,'battleSkin')+'</g>'
   }
   const contact=G.phase!=='ready'&&G.phase!=='deploy'&&tied(v);
-  tags+=`<g data-unit="${v.id}" ${v.shaken?'data-shock="'+v.id+'"':states.length?'data-sustain="'+v.id+'"':''} transform="translate(${lx} ${ly})"><rect x="-34" y="-11" width="68" height="22" rx="4" fill="#081919" stroke="${contact?'#ff9c72':ink}"/>${contact?'<path d="M-30 -7l8 8m-8 0 8-8" stroke="#ff9c72" stroke-width="2.5"/>':''}${words(contact?4:0,5,v.tag+' '+(v.shaken?'!':v.n===1?hp(v)+'♥':'×'+ms.length),ink,14)}${states.length?'<circle cx="34" cy="-9" r="6" fill="#102422" stroke="'+tints[v.side]+'" stroke-width="1.5"/><path d="M31 -9h6m-3 -3v6" stroke="'+tints[v.side]+'" stroke-width="1.8"/>':''}</g>`
+  tags+=`<g data-unit="${v.id}" ${v.shaken?'data-shock="'+v.id+'"':states.length?'data-sustain="'+v.id+'"':''} transform="translate(${lx} ${ly})${boardCamera.inverse()}"><rect x="-34" y="-11" width="68" height="22" rx="4" fill="#081919" stroke="${contact?'#ff9c72':ink}"/>${contact?'<path d="M-30 -7l8 8m-8 0 8-8" stroke="#ff9c72" stroke-width="2.5"/>':''}${words(contact?4:0,5,v.tag+' '+(v.shaken?'!':v.n===1?hp(v)+'♥':'×'+ms.length),ink,14)}${states.length?'<circle cx="34" cy="-9" r="6" fill="#102422" stroke="'+tints[v.side]+'" stroke-width="1.5"/><path d="M31 -9h6m-3 -3v6" stroke="'+tints[v.side]+'" stroke-width="1.8"/>':''}</g>`
  }
  if((ruler||keyM)&&mark&&u){
   const a=solo()&&isEditing()?displayPoint(u,u.models[G.solo]):u===who()&&G.plan?G.plan:center(u),p=xy(mark);
@@ -19530,8 +19829,8 @@ function drawP(){
   })));
   s+=`<path d="M${xy(a)}L${p}" stroke="white" stroke-width="2" stroke-dasharray="3 4"/>`+words(p[0],p[1]-14,'边距 '+gap.toFixed(2)+'″ · 中心 '+dist(a,mark).toFixed(2)+'″','#fff',18)
  }
- const tactics=G.prompt||reacting?'':tacticalOverlay(u);
- $('overlay').innerHTML=s+(G.hand?tags+tactics:tactics+tags)+(reacting||G.hand?'':choiceOnField())+'<g id="placementLayer">'+placementOverlay()+'</g>';
+ const tactics=boardCamera.free||G.prompt||reacting?'':tacticalOverlay(u);
+ $('overlay').innerHTML=s+(G.hand?tags+tactics:tactics+tags)+(boardCamera.free||reacting||G.hand?'':choiceOnField())+'<g id="placementLayer">'+placementOverlay()+'</g>';
  priorityMap.paint()
 }
 // View state is local to the board. Inspection and preview changes are not activations.
@@ -19676,6 +19975,7 @@ function followPlacement(u,p){
  return true
 }
 function followAction(){
+ if(boardCamera.free)return;
  clearTimeout(followTimer);
  if(followArrival())return;
  if(G.vpWait||G.msWait?.name==='command'||G.prompt?.kind==='purpose'){
@@ -19709,7 +20009,9 @@ function followAction(){
  else{view=squadFocus(u);updateView(preferredZoom)}
 }
 function updateView(n){
+ const oldZoom=zoom;
  zoom=clampP(n,1,2.75);const w=Wpx/zoom,h=Hpx/zoom;
+ if(oldZoom!==zoom)signalPixels();
  view=[clampP(view[0],w/2,Wpx-w/2),clampP(view[1],h/2,Hpx-h/2)];
  field.setAttribute('viewBox',[view[0]-w/2,view[1]-h/2,w,h].join(' '));$('zoom').textContent=Math.round(zoom*100)+'%'
 }
@@ -19726,13 +20028,15 @@ function drawFreeRuler(a,b){
   g=document.createElementNS('http://www.w3.org/2000/svg','g');
   g.id='quickRuler';g.setAttribute('pointer-events','none');field.appendChild(g)
  }
- const scale=field.getScreenCTM().a,step=32*scale,len=dist(a,b),px=step*len;
- const angle=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(angle),s=Math.sin(angle);
+ const scale=boardScale(),step=32*scale,len=dist(a,b),px=step*len;
+ const angle=Math.atan2(b[1]-a[1],b[0]-a[0])+boardCamera.angle()*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
  const [x,y]=xy(a),v=field.viewBox.baseVal;
- const mx=(x-v.x)*scale+px*c/2,my=(y-v.y)*scale+px*s/2;
+ const [dx,dy]=boardCamera.delta(x-view[0],y-view[1],-boardCamera.angle()/90);
+ const [w,h]=boardCamera.odd?[v.height,v.width]:[v.width,v.height];
+ const mx=(dx+w/2)*scale+px*c/2,my=(dy+h/2)*scale+px*s/2;
  const sign=(c>=0?1:-1)*(my<37?-1:1);
- const bx=clampP(mx+sign*s*27,42,v.width*scale-42)-mx;
- const by=clampP(my-sign*c*27,15,v.height*scale-15)-my;
+ const bx=clampP(mx+sign*s*27,42,w*scale-42)-mx;
+ const by=clampP(my-sign*c*27,15,h*scale-15)-my;
  let ticks='',labels='';
  for(let i=1;i<len-1e-6;i++){
   const major=i%5===0,h=major?10:5;
@@ -19741,7 +20045,7 @@ function drawFreeRuler(a,b){
  }
  if(step>=28)for(let k=.5;k<len-1e-6;k++)ticks+='M'+k*step+' -2.5v5';
  const line='M0 0H'+px+ticks;
- g.innerHTML='<g transform="translate('+x+' '+y+') scale('+1/scale+')" font-family="Consolas,monospace" font-weight="bold" text-anchor="middle">'+
+ g.innerHTML='<g transform="translate('+x+' '+y+')'+boardCamera.inverse()+' scale('+1/scale+')" font-family="Consolas,monospace" font-weight="bold" text-anchor="middle">'+
   '<g transform="rotate('+angle*180/Math.PI+')" stroke-linecap="round" fill="none">'+
    '<path d="'+line+'" stroke="#061511" stroke-width="4.6"/><path data-inch-ticks d="'+line+'" stroke="#ffdf85" stroke-width="1.7"/>'+
    [0,px].map(d=>'<circle cx="'+d+'" r="4.7" stroke="#fff1bc" stroke-width="2" fill="#0a2222"/>').join('')+'</g>'+labels+
@@ -19958,6 +20262,11 @@ function passengerPanel(viewer){
   (tabs?small((t?'其他':'选择')+'载具 · 查看乘员下车')+'<div class="rideTabs">'+tabs+'</div>':'')+'</section>'
 }
 function renderPanel(available=null){
+ if(boardCamera.free){
+  infoTip.hide();panel.classList.remove('choiceRequired','dueling');
+  panel.innerHTML=title('已选中地图','Q 逆时针 / E 顺时针')+hint('每次旋转 90°，同键两次可把右侧部队转到左边。')+small('点击棋子恢复单位操作，或按 Esc 返回上次选择。按住 Shift 拖动可测量距离。');
+  return
+ }
  infoTip.hide();
  if(battleLayout&&vpPending()){
   panel.classList.add('choiceRequired');panel.classList.remove('dueling');panel.innerHTML=vpPanel();panel.dataset.screen='vp';panel.scrollTop=0;return
@@ -20153,7 +20462,7 @@ function render(){
  $('round').textContent='第 '+G.round+' / '+battleRounds+' 轮';
  renderScores();
  $('steps').innerHTML=['ready','deploy','move','shoot','charge','melee','tally'].map(k=>`<span class="${k===ph||k==='tally'&&ph==='end'?'on':''}">${k==='deploy'&&G.redeploy?'重部署':labelsP[k]}</span>`).join('');
- const responder=reactionPiece(),picked=responder?.id??G.sel;
+ const responder=reactionPiece(),picked=boardCamera.free?null:responder?.id??G.sel;
  const side=ph==='ready'?Number(G.player===1):responder?.side??G.side;
  applyCommanderTheme(side);
  $('siteStatus').innerHTML=sites.map((z,i)=>{let pair=totals(z),w=siteOwner(z);return `<span data-site="${i}" style="color:${tints[w]||'#c8cbb0'}">${letters[i]} ${pair.join('∶')}</span>`}).join('');
@@ -20165,7 +20474,7 @@ function render(){
  if(training)lessonGuide();
  $('latest').textContent=battleNoteText(G.notes.at(-1));
  $('ruler').setAttribute('aria-pressed',ruler);$('grid').setAttribute('aria-pressed',grid);
- renderPanel(available);eventSecondary.renderCards();deploymentDesk.renderRail();followAction();drawP()
+ renderPanel(available);eventSecondary.renderCards();deploymentDesk.renderRail();syncMapCamera();followAction();drawP()
 }
 
 // Commands and mission actions share zero-based terrain indexes. Only action buttons spend a choice.
@@ -20206,8 +20515,8 @@ const priorityMap=(()=>{
  }
  function detail(i){
   const t=targetInfo(i);if(!t)return '';
-  const [x,y]=t.point;
-  const where=['左上','上方','右上','左侧','中央','右侧','左下','下方','右下'][3*Math.min(2,Math.floor(3*y/BH))+Math.min(2,Math.floor(3*x/BW))];
+  const [x,y]=boardCamera.delta(t.point[0]/BW-.5,t.point[1]/BH-.5,-boardCamera.angle()/90).map(v=>v+.5);
+  const where=['左上','上方','右上','左侧','中央','右侧','左下','下方','右下'][3*Math.min(2,Math.floor(3*y))+Math.min(2,Math.floor(3*x))];
   return where+' · '+t.type
  }
  const rows=i=>[...panel.querySelectorAll('[data-zone-row="'+i+'"]')];
@@ -20235,7 +20544,7 @@ const priorityMap=(()=>{
    if(ground.childElementCount){ground.replaceChildren();pins.replaceChildren()}
    return
   }
-  const scale=clampP(1/(field.getScreenCTM()?.a||.6),.75,3.2),placed=[];
+  const scale=clampP(1/(boardScale()||.6),.75,3.2),placed=[];
   const occupied=sites.map(p=>[32*p[0],32*p[1],36,36]);
   for(const node of $('overlay').querySelectorAll('[data-unit][transform]')){
    const pt=node.transform.baseVal.getItem(0)?.matrix;
@@ -20255,7 +20564,7 @@ const priorityMap=(()=>{
     shapes+='<polygon'+attr+' points="'+coordsOf(points)+'" vector-effect="non-scaling-stroke"/>'
    }
    const w=10+Array.from(name).reduce((r,ch)=>r+(ch.charCodeAt(0)>255?6.6:3.8),0);
-   const dx=w*scale,dy=12*scale,box=field.viewBox.baseVal;
+   const dx=(boardCamera.odd?12:w)*scale,dy=(boardCamera.odd?w:12)*scale,box=field.viewBox.baseVal;
    const vp=box.width&&x>=box.x&&x<=box.x+box.width&&y>=box.y&&y<=box.y+box.height?box:{x:0,y:0,width:Wpx,height:Hpx};
    const spots=[[0,0],[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,-2],[0,2],[-2,0],[2,0]];
    let target,score=Infinity;
@@ -20270,7 +20579,7 @@ const priorityMap=(()=>{
    placed.push([X,Y,dx,dy]);
    tags+='<g'+attr+(pick?' data-zone-pin="'+i+'"':'')+'><title>'+name+' · '+detail(i)+(live?' · 对区域内敌队侦测距离 +3″':'')+(pick?' · 点击定位到右侧选项，不消耗次数':'')+'</title>'+
     '<path d="M'+x+' '+y+'L'+X+' '+Y+'" vector-effect="non-scaling-stroke"/>'+
-    '<g transform="translate('+X+' '+Y+') scale('+scale+')"><rect x="-'+w+'" y="-12" width="'+(2*w)+'" height="24" rx="4"/><text x="0" y="4.5" text-anchor="middle">'+name+'</text></g></g>'
+    '<g transform="translate('+X+' '+Y+')'+boardCamera.inverse()+' scale('+scale+')"><rect x="-'+w+'" y="-12" width="'+(2*w)+'" height="24" rx="4"/><text x="0" y="4.5" text-anchor="middle">'+name+'</text></g></g>'
   }
   ground.innerHTML=shapes;pins.innerHTML=tags;highlight()
  }
@@ -20731,7 +21040,7 @@ function lessonCue(){
  if(k==='move'&&tied(who()))return ['交战','保持交战后可射击手枪。后撤须离开 2″，本队后撤后不能射击或冲锋。'];
  if(k==='shoot'&&tied(who()))return ['近距离射击','进入交战后，爆矢手枪可以向正在交战的敌方小队射击。'];
  if(k==='shoot'&&G.concentrate)return ['目标清除','本队火力集中在同一支敌队上。每把爆矢步枪多 2 次攻击。再次点选可关闭。'];
- return ({ready:['教学目标','比较两队装备，悬停词条读说明。双方争夺同一座中继站。'],deploy:['部署','整队拖动，或切换单兵。请让每人有一名队友在 2″ 内，全队任意两人相距不超过 9″。'],move:['移动','点「推荐落点」或连续点空地转弯。试着让全队移动不超过 3″，保留重型加成。'],shoot:['射击',lessonSize===5?'在 2 号武器行切换破片和穿甲。观察预计扣血，试开目标清除，再按开火。':'观察己方与目标的属性。黄色词条正在生效，选好武器后点击开火。'],charge:['冲锋','先掷 2D6，再确认目标与路线。所有冲锋结束后进入近战。'],melee:['近战','先跟进，先攻单位优先。双方交替选择参战单位，最后重整。'],tally:['轮末','查看 B 站两方控制值。控制值更高的一方得 2 分。'],end:['复盘','打开战报查看每批骰子，或进入专项实操。']})[k]
+ return ({ready:['教学目标','比较两队装备，悬停词条读说明。双方争夺同一座中继站。'],deploy:['部署','整队拖动，或切换单兵。请让每人有一名队友在 2″ 内，全队任意两人相距不超过 9″。'],move:['移动','点「推荐落点」，或先按「点选落点」再连续点空地转弯。试着让全队移动不超过 3″，保留重型加成。'],shoot:['射击',lessonSize===5?'在 2 号武器行切换破片和穿甲。观察预计扣血，试开目标清除，再按开火。':'观察己方与目标的属性。黄色词条正在生效，选好武器后点击开火。'],charge:['冲锋','先掷 2D6，再确认目标与路线。所有冲锋结束后进入近战。'],melee:['近战','先跟进，先攻单位优先。双方交替选择参战单位，最后重整。'],tally:['轮末','查看 B 站两方控制值。控制值更高的一方得 2 分。'],end:['复盘','打开战报查看每批骰子，或进入专项实操。']})[k]
 }
 function lessonGuide(){
  const [title,text]=lessonCue();
@@ -20762,20 +21071,23 @@ Object.assign(tags,{
  '猛攻近战':'符合条件的单位获得一次额外跟进机会，完成后立即攻击仍在交战范围内的敌军。'
 });
 function layoutCaption(t,ink){
- const rad=t.labelAngle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+ const rad=-boardCamera.angle()*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
  const offsets=[0,-.7,.7,-1.4,1.4,-2.1,2.1,-2.8,2.8,-3.5,3.5,-4.2,4.2];
  const size=t.decks?1.5:.68;
+ let fallback=null;
  const body={proj:(x,y)=>size*Math.abs(x*c+y*s)+.4*Math.abs(y*c-x*s)};
  for(const j of offsets)for(const i of offsets){
   const x=t.x+i*c-j*s,y=t.y+i*s+j*c,p=[x,y];
-  if(!contourContains(t.box,p,body)||sites.some(z=>dist(p,z)<size+1.5))continue;
+  if(!contourContains(t.box,p)||sites.some(z=>dist(p,z)<size+1.5))continue;
   const a=[x-size*c,y-size*s],b=[x+size*c,y+size*s];
   if(walls.some(w=>rayBox(a,b,w,.42)))continue;
-  return '<g transform="translate('+x*32+' '+y*32+') rotate('+t.labelAngle+')">'+
+  const caption='<g class="layoutCaption" transform="translate('+x*32+' '+y*32+')'+boardCamera.inverse()+'">'+
    '<rect x="'+(-size*32)+'" y="-12" width="'+size*64+'" height="24" rx="4" fill="#0c2420" opacity=".86"/>'+
-   words(0,5,t.type+(t.decks?' 3″ / 6″':''),ink,14)+'</g>'
+   words(0,5,t.type+(t.decks?' 3″ / 6″':''),ink,14)+'</g>';
+  if(contourContains(t.box,p,body))return caption;
+  if(!fallback&&x>size&&x<BW-size&&y>size&&y<BH-size)fallback=caption
  }
- return ''
+ return fallback||''
 }
 function terrainArt(){
  if(battleLayout){
@@ -21085,7 +21397,7 @@ const actionNotes={
  start:['开战','沿用当前编队和部署。先结算已选的战前行动，再开始第一回合。'],
  deployed:['确认部署','保留当前位置。双方完成部署后，先处理可用的重部署强化，再结算斥候行动。'],
  back:['返回备战','退出当前部署阶段，回到备战界面。'],
- group:['整队移动','全队按同一偏移量移动。连续点地图可以转弯，每名队员分别累计路程。'],
+ group:['整队移动','全队按同一偏移量移动。先按「点选落点」再连续点地图可以转弯，每名队员分别累计路程。'],
  solo:['单兵移动','选编号或点棋子，再逐枚规划路线。最后一起确认，全队须保持连续性。'],
  man:['选择队员','只编辑这一枚的移动路线，其他队员的预览位置保留。'],
  undo:['撤回上段','撤回上一次路线或朝向调整，保留之前的规划。'],
@@ -21271,7 +21583,7 @@ function actionHelp(el){
   case 'wallLeft':case 'wallRight':case 'wallQuarter':return ['调整朝向','选中单段时只转该段。整体移动模式下整墙绕平台旋转。红色提示消失后才能确认。'];
   case 'undo':return ['撤回一步','恢复上次拖动、旋转、增减或重置之前的防线。'];
   case 'cancel':return ['取消放置','清除整个预览，不会消耗本次部署机会。'];
-  case 'recommend':return ['推荐防线位置','先放入一套可拆分的防线，也可以点击地图自选位置。'];
+  case 'recommend':return ['推荐防线位置','先放入一套可拆分的防线，也可以先按「点选落点」再点击地图自选位置。'];
   case 'march':return ['确认防线',off?previewValidity().error||'先调整位置':'各段作为一支单位同时部署。确认后不能再拆分移动。']
  }
  if(el.dataset.sustain!=null)return statusHelp(get(+el.dataset.sustain));
@@ -21302,7 +21614,7 @@ function actionHelp(el){
   case 'solo':return ['逐枚调整','点击队员后拖到新位置。所有底座都要符合部署和单位连续性要求。']
  }
  if(G.redeploy)switch(key){
-  case 'observerPick':return [unitBarLabel(get(i))+' · '+squadName(get(i)),'选择本队，再点地图调整部署或转入战略预备队。附编角色随队行动。',off?'请先确认或撤回当前预览':'选择与预览不消耗名额'];
+  case 'observerPick':return [unitBarLabel(get(i))+' · '+squadName(get(i)),'选择本队，拖动或按「点选落点」调整部署或转入战略预备队。附编角色随队行动。',off?'请先确认或撤回当前预览':'选择与预览不消耗名额'];
   case 'observerReserve':case 'observerConfirm':return [observerName(get(G.redeploy.source))+' · 战略预备队','将本队连同附编移出战场，允许超出普通预备队上限。入场时机和落点限制仍然适用。','确认消耗 1 个重部署名额'];
   case 'observerFinish':return ['结束重部署','保留已确认的位置和预备队，放弃未用名额，继续处理战前行动。','剩余 '+((G.redeploy.cap||3)-G.redeploy.used.length)+' 个名额'];
   case 'march':return ['确认本队重部署',off?previewValidity().error||'请先调整本队位置。':'确认后消耗 1 个名额，本队不能重复选择。首回合移动不受影响。']
@@ -23028,13 +23340,17 @@ const fxStage=(()=>{
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   ctx.resetTransform();ctx.clearRect(0,0,w,h);
   const m=field.getScreenCTM();if(!m){stop();return}
-  ctx.setTransform(m.a*ratio,0,0,m.d*ratio,(m.e-rect.left)*ratio,(m.f-rect.top)*ratio);
+  ctx.setTransform(m.a*ratio,m.b*ratio,m.c*ratio,m.d*ratio,(m.e-rect.left)*ratio,(m.f-rect.top)*ratio);
   const box=field.viewBox.baseVal;
   ctx.lineJoin='round';ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
   jobs=jobs.filter(d=>{if(now<d.end)return true;release(d);return false});
   for(const d of jobs)if(now>=d.at)(d.kind==='shot'?flash:d.kind==='proc'?proc:d.kind==='hit'?damage:tokens.draw)(d,(now-d.at)/(d.end-d.at));
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-  const occupied=[];for(const d of jobs)if((d.kind==='proc'||d.kind==='hit'||d.kind==='inv'||d.kind==='pain')&&now>=d.at)label(d,(now-d.at)/(d.end-d.at),box,occupied,m.a);
+  const occupied=[],screen=v=>boardCamera.delta(v[0]-view[0],v[1]-view[1],-boardCamera.angle()/90);
+  const scale=Math.hypot(m.a,m.b);
+  const bounds=boardCamera.odd?{x:-box.height/2,y:-box.width/2,width:box.height,height:box.width}:{x:-box.width/2,y:-box.height/2,width:box.width,height:box.height};
+  ctx.setTransform(scale*ratio,0,0,scale*ratio,w/2,h/2);
+  for(const d of jobs)if((d.kind==='proc'||d.kind==='hit'||d.kind==='inv'||d.kind==='pain')&&now>=d.at)label({...d,b:screen(d.b)},(now-d.at)/(d.end-d.at),bounds,occupied,scale);
   raf=jobs.length?requestAnimationFrame(draw):0
  }
  function release(d){tokens.release(d);d.pulse?.cancel()}
@@ -23891,7 +24207,7 @@ function refreshChosen(){
 function choiceOnField(){
  const rows=panel.querySelector('.unitChoices');if(!rows)return '';
  const u=G.pending?target():who();if(!u)return '';
- const s=field.getScreenCTM()?.a||1,used=[],a=field.viewBox.baseVal;
+ const s=boardScale()||1,used=[],a=field.viewBox.baseVal;
  const chips=Array.from(rows.querySelectorAll('[data-code]')).map(r=>({m:u.models.find(b=>b.code===r.dataset.code),sel:r.classList.contains('active')})).filter(v=>v.m?.hp);
  const points=chips.map(({m})=>xy(u.reserve&&G.prompt?.point?entryPoint(u,m,G.prompt.point):displayPoint(u,m)).map(n=>n*s));
  let line='',labels='';
@@ -23900,13 +24216,14 @@ function choiceOnField(){
   const [x,y]=points[i],w=Math.max(37,m.code.length*7+10);
   let best=null,score=Infinity;
   for(let ring=0;ring<6;ring++)for(const dir of [-1,1])for(const off of [0,-1,1,-2,2,-3,3]){
-   const l=clampP(x+off*26,a.x*s+w/2+1,(a.x+a.width)*s-w/2-1),t=clampP(y+dir*(21+ring*21),a.y*s+11,(a.y+a.height)*s-11);
-   const cost=Math.hypot(x-l,y-t)+used.filter(([p,q,b])=>Math.abs(p-l)<(w+b)/2+2&&Math.abs(q-t)<21).length*500+points.filter(([p,q])=>Math.abs(p-l)<w/2+6&&Math.abs(q-t)<16).length*100;
+   const [dx,dy]=boardCamera.delta(off*26,dir*(21+ring*21)),[hw,hh]=boardCamera.odd?[11,w/2+1]:[w/2+1,11];
+   const l=clampP(x+dx,a.x*s+hw,(a.x+a.width)*s-hw),t=clampP(y+dy,a.y*s+hh,(a.y+a.height)*s-hh);
+   const cost=Math.hypot(x-l,y-t)+used.filter(([p,q,b])=>Math.abs(p-l)<(boardCamera.odd?21:(w+b)/2+2)&&Math.abs(q-t)<(boardCamera.odd?(w+b)/2+2:21)).length*500+points.filter(([p,q])=>Math.abs(p-l)<hw+5&&Math.abs(q-t)<hh+5).length*100;
    if(cost<score){best=[l,t,w];score=cost}
   }
   used.push(best);const [l,t]=best,c=sel?'#ffcd75':'#acebff';
   line+='<path d="M'+x+' '+y+' L'+l+' '+t+'" stroke="'+c+'" stroke-width="1.2" pointer-events="none"/>';
-  labels+='<g class="idChip '+(sel?'chosen':'')+'" data-code="'+m.code+'" data-unit="'+u.id+'" data-model="'+m.i+'"><circle cx="'+x+'" cy="'+y+'" r="'+Math.max(7,32*u.r*s+2)+'" fill="none" stroke="'+c+'" stroke-width="'+(sel?3:1)+'" pointer-events="none"/><g transform="translate('+l+' '+t+')"><rect x="'+(-w/2)+'" y="-9" width="'+w+'" rx="4" height="18" fill="'+(sel?c:'#071b21')+'" stroke="'+c+'"/><text y="4" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="bold" fill="'+(sel?'#171c1a':c)+'">'+m.code+'</text></g></g>'
+  labels+='<g class="idChip '+(sel?'chosen':'')+'" data-code="'+m.code+'" data-unit="'+u.id+'" data-model="'+m.i+'"><circle cx="'+x+'" cy="'+y+'" r="'+Math.max(7,32*u.r*s+2)+'" fill="none" stroke="'+c+'" stroke-width="'+(sel?3:1)+'" pointer-events="none"/><g transform="translate('+l+' '+t+')'+boardCamera.inverse()+'"><rect x="'+(-w/2)+'" y="-9" width="'+w+'" rx="4" height="18" fill="'+(sel?c:'#071b21')+'" stroke="'+c+'"/><text y="4" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="bold" fill="'+(sel?'#171c1a':c)+'">'+m.code+'</text></g></g>'
  });
  return '<g '+(G.melee?.stage==='repair'?'':'pointer-events="none" ')+'transform="scale('+(1/s)+')">'+line+labels+'</g>'
 }
@@ -24173,7 +24490,7 @@ const deploymentDesk=(()=>{
   if(!G.muster){rail.replaceChildren();return}
   const s=shownSide(),ready=G.phase==='ready',list=sideRoster(s),scout=scoutCandidates(s);
   const rows=list.map(u=>{
-   const placed=onTable(u),aboard=u.aboard!=null,current=!ready&&manual()&&who()===u,choose=!ready&&!placed&&!aboard&&!u.reserve&&activeSide()&&s===G.side;
+   const placed=onTable(u),aboard=u.aboard!=null,current=!boardCamera.free&&!ready&&manual()&&who()===u,choose=!ready&&!placed&&!aboard&&!u.reserve&&activeSide()&&s===G.side;
    const state=aboard?'搭乘 '+get(u.aboard).tag:u.reserve?'预备队':placed?'已部署':current?'待放置':'待部署';
    const info=reserveInfo(u),canScout=scout.includes(u);
    const box=(key,name,on,reason='')=>'<label'+' title="'+(reason||(key==='reserve'?'整队暂不部署，取消勾选后须重新放置。':'正式移动前单独行动一次，需在己方部署带内。'))+'"'+(reason?' class="mdOff"':'')+'><input type="checkbox" data-md="'+key+'" data-id="'+u.id+'" aria-label="'+u.tag+' '+name+'"'+(on?' checked':'')+(reason?' disabled':'')+'>'+name+'</label>';
@@ -24208,7 +24525,7 @@ const deploymentDesk=(()=>{
   const next=waitingFor(1-s).length?1-s:s;
   body+=title(commanderLabel(s)+'　·　第 '+(G.muster.placed.length+1)+' 次放置',unitBarLabel(u)+'　'+squadName(u))+
    '<div class="mdBanner">'+icon(u)+small(live(u).length+' 枚 · '+reserveInfo(u).cost+' 点<br>'+(canInfiltrate(u)?'可渗透部署，距敌方部署区和所有敌方模型均须超过 8″':'底座须完全位于己方部署区'))+'</div>';
-  if(!G.plan&&u.wallParts)return [body+hint('点击部署区或拖入防线，再逐段摆放。平台必须保留，可按需要增减墙段。')+small('确认后交给'+armies[next]+'部署。'),prime('recommend','预览推荐落点')];
+  if(!G.plan&&u.wallParts)return [body+hint('先点「点选落点」再点部署区，或拖入防线，再逐段摆放。平台必须保留，可按需要增减墙段。')+small('确认后交给'+armies[next]+'部署。'),prime('recommend','预览推荐落点')];
   if(!G.plan)return [body+hint('从左栏选一队，点击地图预览落点，也可以把队伍直接拖到场上。')+small('确认后交给'+armies[next]+'部署。'),prime('recommend','预览推荐落点')+btn('deployed','完成部署 · 尚有 '+(waitingFor(0).length+waitingFor(1).length)+' 队','',true)];
   if(largeMap&&cars(s).length)body+=small('确认部署或清空预览后，可继续安排搭乘。');
   const edit=movePanel(u);return [body+edit[0],edit[1]]
@@ -24216,7 +24533,7 @@ const deploymentDesk=(()=>{
  rail.addEventListener('change',e=>{
   const input=e.target.closest('[data-md]');if(!input)return;
   const {id,md,gear,owner}=input.dataset;
-  adjust(get(+id),input);commit();
+  boardCamera.resume();mapPlacement=null;adjust(get(+id),input);commit();
   const extra=md==='gear'?'[data-owner="'+owner+'"][data-gear="'+gear+'"]':'';
   const after=rail.querySelector('[data-md="'+md+'"][data-id="'+id+'"]'+extra);
   if(after){after.checked=after.defaultChecked;after.focus({preventScroll:true})}
@@ -24231,7 +24548,7 @@ const deploymentDesk=(()=>{
  rail.addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-draggable]');
   if(!b||hand||drag||e.button||G.plan||!manual())return;
-  hand={button:b,id:+b.closest('[data-md-unit]').dataset.mdUnit,x:e.clientX,y:e.clientY,pid:e.pointerId,old:G.sel}
+  boardCamera.resume();mapPlacement=null;hand={button:b,id:+b.closest('[data-md-unit]').dataset.mdUnit,x:e.clientX,y:e.clientY,pid:e.pointerId,old:G.sel}
  });
  function pointerMove(e){
   if(!hand||hand.pid!==e.pointerId)return;
@@ -24262,7 +24579,7 @@ const deploymentDesk=(()=>{
  window.addEventListener('pointercancel',e=>release(e,false));
  rail.addEventListener('lostpointercapture',e=>release(e,false));
  window.addEventListener('blur',()=>release(null,false));
- return {init,validate,renderRail,select,manual,automatic,computer,controls,confirm,act,loadLabel}
+ return {dragging:()=>!!hand,init,validate,renderRail,select,manual,automatic,computer,controls,confirm,act,loadLabel}
 })();
 
 const dots=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -24309,7 +24626,8 @@ function commit(){
  const tray=$('roller'),onMap=fxStage.enabled&&(!!G.pending||fxStage.running);
  const focus=G.pending?target():who();
  tray.classList.toggle('onField',onMap);
- tray.classList.toggle('above',onMap&&focus&&(focus===who()&&G.plan?G.plan[1]:focus.y)*32>=view[1]);
+ const position=focus&&xy(focus===who()&&G.plan?G.plan:center(focus));
+ tray.classList.toggle('above',onMap&&position&&boardCamera.delta(position[0]-view[0],position[1]-view[1],-boardCamera.angle()/90)[1]>=0);
  if(anim?.ds?.length&&(!cpuTurn()||!fast)){
   rollFx(anim.title+'　×'+anim.ds.length,anim.ds,anim.side,anim.ds.map((n,i)=>diceState(anim.title,n,anim.index??i)));
   const originals=anim.title==='命中'?G.pending?.autoHits:anim.title==='致伤'?G.pending?.autoWounds:null;
@@ -24576,6 +24894,15 @@ function actP(cmd,source){
  if(choosing)return;
  const [action,id,num]=cmd.split('-'),k=Number(id);
  if(action==='skipRoll'){hideNow();return}
+ if(boardCamera.free){
+  if(['unit','musterPick','ruler','reset','rematch','loadgame','musterView'].includes(action)){
+   boardCamera.resume();render()
+  }else if(!['plus','minus','fit','grid','records','help','land','fx','new','close','detail','member','savegame','export','deleteSave'].includes(action))return
+ }
+ if(mapPlacement&&!['plus','minus','fit','grid','records','help','land','fx','close'].includes(action))setPlacement(null);
+ if(action==='musterPick'&&source?.hasAttribute('data-draggable')&&!G.plan&&deploymentDesk.manual()){
+  deploymentDesk.act(action,k,Number(num));if(who()?.id===k)setPlacement(who());return
+ }
  if(rolling)return;
  if(['plus','minus','fit'].includes(action)){
   const n=action==='fit'?1:zoom+(action==='plus'?.25:-.25);
@@ -24666,7 +24993,7 @@ function actP(cmd,source){
  if(deploymentDesk.act(action,k,Number(num)))return;
  if(!drag&&action.startsWith('wall')&&wallAction(action,k)){commit();return}
  if(action==='grid'||action==='ruler'){if(action==='grid')grid=!grid;else ruler=!ruler;render();return}
- if(['plus','minus','fit'].includes(action)){if(zoom===1&&who())view=squadFocus(who());setZoom(action==='fit'?1:zoom+(action==='plus'?.25:-.25));return}
+ if(['plus','minus','fit'].includes(action)){if(zoom===1&&!boardCamera.free&&who())view=squadFocus(who());setZoom(action==='fit'?1:zoom+(action==='plus'?.25:-.25));return}
  if(aiBusy())return;
  if(G.redeploy){
   if(action==='observerPick'){if(observerTarget(get(k)))selectUnit(k);return}
@@ -24903,6 +25230,10 @@ field.addEventListener('pointerdown',e=>{
  releaseArrival();
  let el=e.target.closest('[data-unit]'),id=el?+el.dataset.unit:null,m=el?.getAttribute('data-model');
  const p=fromEvent(e),drop=boardDrop(e.target,id);
+ if(boardCamera.free){
+  drag={browsing:true,id,m,x:e.clientX,y:e.clientY,view:view.slice(),pid:e.pointerId,moved:false};
+  field.setPointerCapture(e.pointerId);return
+ }
  if(G.hand&&!keyM&&!ruler&&!G.pending&&!G.prompt&&!cpuTurn()){
   const original=e.target.closest('[data-hand-origin]');
   const index=original?+original.dataset.handOrigin:id===G.sel&&m!=null?+m:null;
@@ -24965,8 +25296,8 @@ field.addEventListener('pointermove',e=>{
   if(!drag.remembered){remember();drag.remembered=true}
   placeAt(p,drag.points,drag.start);drawP();renderPanel()
  }else if(zoom>1){
-  const scale=field.getScreenCTM().a;
-  view=[drag.view[0]-dx/scale,drag.view[1]-dy/scale];setZoom(zoom)
+  const scale=boardScale(),[x,y]=boardCamera.delta(dx,dy);
+  view=[drag.view[0]-x/scale,drag.view[1]-y/scale];setZoom(zoom)
  }
 });
 field.addEventListener('pointerup',e=>{
@@ -25002,7 +25333,19 @@ field.addEventListener('pointerup',e=>{
   const q=fromEvent(e);if(homerPoint(q)){G.prompt.point=q;commit()}else toast('请点击战场范围内的位置');return
  }
  if(G.prompt?.pick!=null){pointForEntry(fromEvent(e));commit();return}
- if(d.id!==null){selectUnit(d.id,d.m);return}
+ if(d.browsing){
+  if(d.id!==null){
+   boardCamera.resume();render();
+   const unit=get(d.id);
+   // Looking at an enemy must never assign it as a target.
+   if(unit?.side===G.side)selectUnit(d.id,d.m);else if(unit)detailsP(d.id,d.m)
+  }
+  return
+ }
+ if(d.id!==null){mapPlacement=null;selectUnit(d.id,d.m);return}
+ if(!mapPlacement&&!viewBlocked()&&boardOpen()){
+  boardCamera.select();refreshCamera();return
+ }
  if(movable()){
   if(wallEditing()&&G.draft.wallIndex!=null&&G.draft.wallIndex>=0){
    const i=G.draft.wallIndex,part=linePiece(G.draft.wallParts[i],orient(who())),at=lineAt(G.plan,part),q=fromEvent(e);
@@ -25017,7 +25360,7 @@ field.addEventListener('contextmenu',e=>{if(drag?.drop||drag?.measure||drag?.han
 // Wheel turns the editable model (or each model in group mode) about
 // its own centre. Ignore UI panels; outside an edit the board still zooms.
 function wheelTurn(e){
- if(!e.deltaY||choosing||sheet.open||rolling||ruler||keyM||G.pending||G.phase==='end')return false;
+ if(boardCamera.free||!e.deltaY||choosing||sheet.open||rolling||ruler||keyM||G.pending||G.phase==='end')return false;
  const u=who(),target=e.target,delta=e.deltaY>0?15:-15;
  if(!u||!humanSide(u.side))return false;
  const preview=target.closest('[data-landing]'),actor=target.closest('[data-unit][data-model]'),origin=target.closest('[data-hand-origin]');
@@ -25072,7 +25415,7 @@ field.addEventListener('wheel',e=>{
  const p=xy(fromEvent(e));
  view=view.map((v,i)=>v+(p[i]-v)*(1-zoom/n));setZoom(n)
 },{passive:false});
-window.addEventListener('keydown',e=>{if(choosing||sheet.open)return;if(drag&&e.key==='Escape'){stopDrag();return}if(e.code==='KeyM'){keyM=true;drawP()}if(e.key==='Escape'&&G.plan){clearDraft();commit()}});
+window.addEventListener('keydown',e=>{if(!boardOpen()||boardCamera.free||e.target.isContentEditable||e.target.closest?.('input,select,textarea'))return;if(drag&&e.key==='Escape'){stopDrag();return}if(e.code==='KeyM'){keyM=true;drawP()}if(e.key==='Escape'&&G.plan){clearDraft();commit()}});
 window.addEventListener('keydown',e=>{
  if(!choosing&&!sheet.open&&!drag&&G.hand&&(e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){
   e.preventDefault();actP('handBack');return
@@ -25080,10 +25423,10 @@ window.addEventListener('keydown',e=>{
  if(!choosing&&!sheet.open&&!drag&&reactionPiece()&&(e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){
   e.preventDefault();actP('msUndo');return
  }
- if(choosing||sheet.open||!movable()||G.muster&&!G.plan||ruler||keyM||drag)return;
+ if(boardCamera.free||!boardOpen()||!movable()||G.muster&&!G.plan||ruler||keyM||drag)return;
  if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&G.plan){e.preventDefault();undoDraft();commit();return}
- const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
- if(!delta)return;e.preventDefault();remember();
+ let delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(!delta)return;delta=boardCamera.delta(...delta);e.preventDefault();remember();
  if(wallEditing())wallTranslate(G.draft,G.draft.wallIndex,...delta.map(x=>x*(e.shiftKey?.5:.01)));
  else placeAt(delta.map(x=>x*(e.shiftKey?.5:.01)),layout(who()),[0,0]);
  commit()
@@ -25092,7 +25435,7 @@ window.addEventListener('keyup',e=>{if(e.key==='Shift')finishFreeRuler();if(e.co
 window.addEventListener('blur',()=>{stopDrag();keyM=false});
 if(customArmy||fieldArmy){document.title='战锤40k　/　玩家军表';$('release').textContent='W11　0.11　　玩家军表　/　军务部 v1.7'}
 if(battleLayout){document.title='战锤40k　/　'+battleLayout.name;$('release').textContent='W11　0.11　　'+battleLayout.name+'　/　'+battleLayout.deployment}
-defs();terrain();map.style.aspectRatio=BW+'/'+BH;setZoom(1);resetPatrol(launched?Number(launchArgs.get('pick')):0);if(training)lessonInit();
+setupMapCamera();defs();terrain();map.style.aspectRatio=BW+'/'+BH;setZoom(1);resetPatrol(launched?Number(launchArgs.get('pick')):0);if(training)lessonInit();
 let restored=false,savedStateFound=false,finishedOnLoad=false,blockedSave=false;
 if(largeMap&&(wantResume||launched||missionDoor.validID(battleID)))try{
  const lookup=missionDoor.validID(battleID)?'W11-patrol-snapshot-11-game-'+battleID+(battleLayout?'-map-'+battleLayout.id:''):key;
