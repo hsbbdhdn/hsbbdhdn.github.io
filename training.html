@@ -25967,7 +25967,7 @@ const fxStage=(()=>{
   if(active&&!raf)raf=requestAnimationFrame(draw)
  }
  function profileFor(p,u){
-  const book=fiveBook(u.side);
+  const book=u.lesson?0:fiveBook(u.side);
   const origin=u.models.find(m=>m.code===p.sources[0])?.ownKind??(typeof unitKind==='function'?unitKind(u):u.kind);
   const rule=fiveRule(p,book,origin);
   const weapon=[0,1,14,15].includes(book)&&typeof window!=='undefined'?window.W11Profile?.(p,book,rule,origin):null;
